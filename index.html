@@ -3,242 +3,145 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Buenos días 🌷</title>
+<title>Buenos días ☀️</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; overflow: hidden;
     font-family: 'Georgia', serif;
-    background: #0d0208;
+    background: radial-gradient(ellipse at top, #ffd89b 0%, #ff9a76 30%, #c96b8a 65%, #3a1a3a 100%);
     height: 100vh; height: 100dvh;
     width: 100vw;
   }
-
-  /* VIDEO: capa más baja, fija, sin clics */
-  #video-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  /* El iframe que inyecta la API de YouTube */
-  #video-bg iframe,
-  #yt-player iframe {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    width: 100vw !important;
-    height: 56.25vw !important;
-    min-height: 100vh !important;
-    min-width: 177.78vh !important;
-    transform: translate(-50%, -50%) scale(1.15) !important;
-    border: none !important;
-    pointer-events: none !important;
-  }
-  #video-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    background: rgba(10, 2, 8, 0.55);
-    pointer-events: none;
-  }
-
-  /* RAMO 3D: ENCIMA del video y del overlay */
   #canvas-container {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+    position: fixed; inset: 0;
+    z-index: 1;
   }
-
-  /* STICKER PRINCIPAL */
-  #luffy-main {
+  /* Instrucción inicial */
+  #hint {
     position: fixed;
-    top: 5%;
+    bottom: 8%;
     left: 50%;
     transform: translateX(-50%);
-    width: clamp(90px, 22vw, 150px);
-    z-index: 3;
-    filter: drop-shadow(0 8px 20px rgba(255,105,180,0.6));
-    animation: floatMain 3.5s ease-in-out infinite;
+    color: rgba(255,255,255,0.95);
+    font-size: clamp(0.85em, 3.4vw, 1em);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    z-index: 5;
+    animation: pulse 2s ease-in-out infinite;
     pointer-events: none;
+    transition: opacity 0.5s;
   }
-  @keyframes floatMain {
-    0%,100% { transform: translateX(-50%) translateY(0) rotate(-2deg); }
-    50%     { transform: translateX(-50%) translateY(-10px) rotate(2deg); }
+  @keyframes pulse {
+    0%,100% { opacity: 0.6; }
+    50%     { opacity: 1; }
   }
-
-  /* STICKERS DECORATIVOS */
-  .deco {
-    position: fixed; z-index: 3;
-    filter: drop-shadow(0 5px 14px rgba(255,182,193,0.5));
-    pointer-events: none; opacity: 0.95;
-    width: clamp(50px, 13vw, 85px);
-  }
-  .deco-1 { top: 11%; left: 4%;  animation: floatDeco 4s   ease-in-out infinite; }
-  .deco-2 { top: 16%; right: 4%; animation: floatDeco 4.5s ease-in-out infinite .5s; }
-  .deco-3 { bottom: 30%; left: 4%; animation: floatDeco 5s ease-in-out infinite 1s; }
-  @keyframes floatDeco {
-    0%,100% { transform: translateY(0) rotate(-3deg); }
-    50%     { transform: translateY(-8px) rotate(3deg); }
-  }
-
-  /* CARTA */
-  #letter {
+  /* Carta HTML superpuesta (aparece al abrir el sobre) */
+  #letter-card {
     position: fixed;
-    bottom: max(12px, env(safe-area-inset-bottom));
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255,240,245,0.96);
-    padding: 18px 24px;
-    border-radius: 16px;
-    width: min(88vw, 380px);
+    transform: translate(-50%, -50%) scale(0.7);
+    width: min(86vw, 400px);
+    background: linear-gradient(160deg, #fffaf0 0%, #ffe8d6 100%);
+    padding: 30px 28px 26px;
+    border-radius: 18px;
     text-align: center;
-    z-index: 4;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.6);
-    border: 1px solid #ffb6c1;
-    backdrop-filter: blur(8px);
+    z-index: 6;
+    box-shadow:
+      0 25px 60px rgba(80, 20, 40, 0.5),
+      0 0 0 1px rgba(255, 200, 150, 0.4) inset,
+      0 0 80px rgba(255, 180, 120, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 1px solid rgba(255, 200, 160, 0.6);
   }
-  #letter h2 {
-    color: #d45d79;
+  #letter-card.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+  #letter-card::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 10px; right: 10px; bottom: 10px;
+    border: 1px dashed rgba(200, 120, 100, 0.35);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  #letter-card h1 {
+    color: #c9624a;
+    font-size: clamp(1.4em, 6vw, 1.9em);
+    margin: 0 0 4px;
+    letter-spacing: 1px;
+    font-weight: normal;
+  }
+  #letter-card .sun {
+    font-size: clamp(1.8em, 8vw, 2.4em);
+    margin: 4px 0 10px;
+    display: block;
+    animation: sunSpin 8s linear infinite;
+  }
+  @keyframes sunSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  #letter-card .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #c9624a, transparent);
+    margin: 12px auto;
+  }
+  #letter-card p {
+    color: #6b4a3a;
+    line-height: 1.85;
+    font-size: clamp(0.88em, 3.6vw, 1em);
     margin: 0 0 8px;
-    font-size: clamp(1.05em, 4.5vw, 1.35em);
-    letter-spacing: 0.5px;
+    font-style: italic;
   }
-  #letter p {
-    color: #5a3a4a;
-    line-height: 1.65;
-    font-size: clamp(0.8em, 3.4vw, 0.92em);
-    margin: 0;
+  #letter-card .firma {
+    color: #c9624a;
+    font-size: clamp(0.85em, 3.4vw, 0.95em);
+    margin-top: 16px;
+    font-style: normal;
+    letter-spacing: 2px;
   }
-
-  /* BOTÓN SONIDO */
-  #sound-btn {
-    position: fixed;
-    top: max(14px, env(safe-area-inset-top));
-    right: 14px;
-    z-index: 10;
-    background: linear-gradient(135deg, #d45d79, #b84a64);
-    color: white;
-    border: none;
-    border-radius: 30px;
-    padding: 12px 20px;
-    cursor: pointer;
-    font-size: clamp(0.78em, 3.2vw, 0.88em);
-    font-family: inherit;
-    box-shadow: 0 4px 18px rgba(212,93,121,0.5);
-    transition: transform 0.2s;
-    min-height: 44px;
+  #letter-card .close-hint {
+    color: rgba(150, 100, 80, 0.6);
+    font-size: 0.72em;
+    margin-top: 14px;
+    letter-spacing: 1px;
   }
-  #sound-btn:active { transform: scale(0.96); }
-  #sound-btn.activo { background: linear-gradient(135deg, #4caf50, #388e3c); }
+  @media (max-height: 600px) {
+    #letter-card { padding: 20px 20px 18px; }
+    #letter-card p { line-height: 1.6; font-size: 0.82em; }
+  }
 </style>
 </head>
 <body>
 
-<button id="sound-btn" aria-label="Activar sonido">🔊 Activar sonido</button>
-
-<div id="video-bg">
-  <div id="yt-player"></div>
-</div>
-<div id="video-overlay"></div>
-
-<img id="luffy-main"
-     src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyeGhqNjdzdjRscG4xaGhubGVkeW05M2R2MTRpbG93NjM5cGlldWFkdSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/2aKoKy8bAWJr8bBMak/giphy.webp"
-     alt="Luffy">
-
-<img class="deco deco-1" src="https://media.giphy.com/media/p8UwphhvFXKrxS42fk/giphy.gif" alt="deco1">
-<img class="deco deco-2" src="https://media.giphy.com/media/x2GRI1mBm4kBXv0njJ/giphy.gif" alt="deco2">
-<img class="deco deco-3" src="https://media.giphy.com/media/H0hCZKoldTWPzil50u/giphy.gif" alt="deco3">
-
 <div id="canvas-container"></div>
+<div id="hint">✨ Toca el sobre ✨</div>
 
-<div id="letter">
-  <h2>☀️ Buenos días, mi amor ☀️</h2>
+<div id="letter-card">
+  <span class="sun">☀️</span>
+  <h1>Buenos días</h1>
+  <div class="divider"></div>
   <p>
-    Abrí los ojos y lo primero que pensé fuiste tú.<br>
-    Te dejo estas flores para que tu día empiece<br>
-    tan bonito como lo haces tú. 🌷<br>
-    <strong>Que tengas un día maravilloso. Te quiero.</strong>
+    Que la luz de esta mañana<br>
+    te encuentre con una sonrisa,<br>
+    que el café sepa mejor hoy<br>
+    y que el día te devuelva<br>
+    todo lo bonito que das.
   </p>
+  <p style="margin-top:12px;">
+    Hoy es un buen día<br>
+    para ser feliz.
+  </p>
+  <div class="firma">— Con cariño —</div>
+  <div class="close-hint">toca fuera para cerrar</div>
 </div>
-
-<script>
-  var tag = document.createElement('script');
-  tag.src = "https://www.youtube.com/iframe_api";
-  var firstScriptTag = document.getElementsByTagName('script')[0];
-  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-  var player;
-  var videoReady = false;
-
-  function onYouTubeIframeAPIReady() {
-    player = new YT.Player('yt-player', {
-      videoId: '935cXSVohNY',
-      playerVars: {
-        autoplay: 1,
-        mute: 1,
-        start: 10,
-        loop: 1,
-        playlist: '935cXSVohNY',
-        controls: 0,
-        showinfo: 0,
-        rel: 0,
-        modestbranding: 1,
-        disablekb: 1,
-        playsinline: 1,
-        iv_load_policy: 3,
-        fs: 0
-      },
-      events: {
-        onReady: function(event) {
-          videoReady = true;
-          event.target.playVideo();
-          // Forzar el estilo del iframe inyectado
-          const iframe = event.target.getIframe();
-          iframe.style.position = 'absolute';
-          iframe.style.top = '50%';
-          iframe.style.left = '50%';
-          iframe.style.width = '100vw';
-          iframe.style.height = '56.25vw';
-          iframe.style.minHeight = '100vh';
-          iframe.style.minWidth = '177.78vh';
-          iframe.style.transform = 'translate(-50%, -50%) scale(1.15)';
-          iframe.style.border = 'none';
-          iframe.style.pointerEvents = 'none';
-          iframe.style.zIndex = '0';
-        },
-        onStateChange: function(event) {
-          if (event.data === YT.PlayerState.PAUSED) {
-            event.target.playVideo();
-          }
-        }
-      }
-    });
-  }
-
-  const soundBtn = document.getElementById('sound-btn');
-  let soundOn = false;
-
-  soundBtn.addEventListener('click', () => {
-    if (!player || !videoReady) return;
-    if (!soundOn) {
-      player.unMute();
-      player.setVolume(80);
-      player.seekTo(10, true);
-      player.playVideo();
-      soundOn = true;
-      soundBtn.textContent = '🔇 Silenciar';
-      soundBtn.classList.add('activo');
-    } else {
-      player.mute();
-      soundOn = false;
-      soundBtn.textContent = '🔊 Activar sonido';
-      soundBtn.classList.remove('activo');
-    }
-  });
-</script>
 
 <script type="importmap">
 {
@@ -253,22 +156,23 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+// ===== Escena =====
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x1a0510, 0.05);
+scene.fog = new THREE.FogExp2(0x4a2040, 0.035);
 
-const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.1, 100);
-function setCameraForViewport() {
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
+function setCamera() {
   const aspect = innerWidth / innerHeight;
   if (aspect < 1) {
-    camera.position.set(0, 2.6, 8.5);
+    camera.position.set(0, 1.2, 6.5);
     camera.fov = 55;
   } else {
-    camera.position.set(0, 2.2, 6.5);
-    camera.fov = 45;
+    camera.position.set(0, 1.0, 5.5);
+    camera.fov = 42;
   }
   camera.updateProjectionMatrix();
 }
-setCameraForViewport();
+setCamera();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(innerWidth, innerHeight);
@@ -277,281 +181,334 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
-// IMPORTANTE: el canvas debe ser transparente para ver el video detrás
+renderer.toneMappingExposure = 1.2;
 renderer.setClearColor(0x000000, 0);
 document.getElementById('canvas-container').appendChild(renderer.domElement);
 
+// Sin controles (la cámara se mueve sola con la animación)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 0.5;
-controls.target.set(0, 1.5, 0);
-controls.enablePan = false;
-controls.enableZoom = false;
-controls.enableRotate = false;
-controls.minPolarAngle = 0.6;
-controls.maxPolarAngle = 1.55;
+controls.enabled = false; // desactivado, todo es animación
 
-scene.add(new THREE.AmbientLight(0xffd6e0, 0.6));
-const keyLight = new THREE.DirectionalLight(0xfff2e6, 3.0);
-keyLight.position.set(4, 8, 5);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
-keyLight.shadow.camera.near = 0.5;
-keyLight.shadow.camera.far = 30;
-keyLight.shadow.camera.left = -6;
-keyLight.shadow.camera.right = 6;
-keyLight.shadow.camera.top = 6;
-keyLight.shadow.camera.bottom = -6;
-keyLight.shadow.bias = -0.0005;
-scene.add(keyLight);
-const fillLight = new THREE.PointLight(0xff8fbc, 2.0, 20, 2);
-fillLight.position.set(-4, 3, 4);
-scene.add(fillLight);
-const rimLight = new THREE.PointLight(0xc8a2ff, 2.5, 20, 2);
-rimLight.position.set(0, 4, -6);
+// ===== Iluminación cálida de amanecer =====
+scene.add(new THREE.AmbientLight(0xffd0a0, 0.7));
+
+const sunLight = new THREE.DirectionalLight(0xffb060, 3.5);
+sunLight.position.set(-3, 6, 4);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 25;
+sunLight.shadow.camera.left = -5;
+sunLight.shadow.camera.right = 5;
+sunLight.shadow.camera.top = 5;
+sunLight.shadow.camera.bottom = -5;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+const warmFill = new THREE.PointLight(0xff9060, 2.0, 15, 2);
+warmFill.position.set(3, 2, 3);
+scene.add(warmFill);
+
+const rimLight = new THREE.PointLight(0xff6fa5, 2.5, 15, 2);
+rimLight.position.set(0, 3, -5);
 scene.add(rimLight);
 
-// Suelo semitransparente para no tapar el video
+// ===== Suelo sutil (reflejo) =====
 const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(12, 64),
+  new THREE.CircleGeometry(10, 64),
   new THREE.MeshStandardMaterial({
-    color: 0x2a1020, roughness: 0.35, metalness: 0.6,
-    envMapIntensity: 0.8, transparent: true, opacity: 0.4
+    color: 0x2a1030, roughness: 0.2, metalness: 0.8,
+    transparent: true, opacity: 0.35
   })
 );
 floor.rotation.x = -Math.PI/2;
-floor.position.y = -0.02;
+floor.position.y = -1.0;
 floor.receiveShadow = true;
 scene.add(floor);
 
-function createPetalGeometry(width, height, cup) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(width*0.6, height*0.15, width*0.75, height*0.55, width*0.35, height*0.95);
-  shape.bezierCurveTo(width*0.15, height*1.05, -width*0.15, height*1.05, -width*0.35, height*0.95);
-  shape.bezierCurveTo(-width*0.75, height*0.55, -width*0.6, height*0.15, 0, 0);
-  const geo = new THREE.ShapeGeometry(shape, 24);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i);
-    const z = -cup * (x*x) * (0.5 + y/height) + Math.sin(y/height*Math.PI)*0.04;
-    pos.setZ(i, z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
+// ===== SOBRE 3D =====
+const envelope = new THREE.Group();
+scene.add(envelope);
 
-function createTulip(color, scale = 1) {
-  const group = new THREE.Group();
-  const petalMat = new THREE.MeshPhysicalMaterial({
-    color, roughness: 0.42, metalness: 0.0,
-    clearcoat: 0.55, clearcoatRoughness: 0.35,
-    sheen: 0.8, sheenColor: 0xffffff, sheenRoughness: 0.5,
-    side: THREE.DoubleSide, transmission: 0.08, thickness: 0.4, ior: 1.4
-  });
-  const pw = 0.32*scale, ph = 0.62*scale;
-  const outer = [0, Math.PI*2/3, Math.PI*4/3];
-  const inner = [Math.PI/3, Math.PI, Math.PI*5/3];
-  function addPetal(angle, isInner) {
-    const geo = createPetalGeometry(pw, ph, isInner ? 4.5 : 3.8);
-    const petal = new THREE.Mesh(geo, petalMat);
-    petal.rotation.x = -(isInner ? 0.12 : 0.28);
-    petal.rotation.y = angle;
-    petal.position.y = isInner ? 0.06*scale : 0;
-    petal.castShadow = true; petal.receiveShadow = true;
-    group.add(petal);
-  }
-  outer.forEach(a => addPetal(a, false));
-  inner.forEach(a => addPetal(a, true));
-
-  const stamenMat = new THREE.MeshStandardMaterial({ color: 0x2b1a10, roughness: 0.8 });
-  const pollenMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, roughness: 0.6, emissive: 0x8a6a10, emissiveIntensity: 0.3 });
-  for (let i = 0; i < 6; i++) {
-    const ang = (i/6)*Math.PI*2;
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008*scale, 0.012*scale, 0.16*scale, 6), stamenMat);
-    st.position.set(Math.cos(ang)*0.05*scale, 0.1*scale, Math.sin(ang)*0.05*scale);
-    group.add(st);
-    const po = new THREE.Mesh(new THREE.SphereGeometry(0.02*scale, 8, 8), pollenMat);
-    po.position.copy(st.position).add(new THREE.Vector3(0, 0.09*scale, 0));
-    group.add(po);
-  }
-  const pistil = new THREE.Mesh(new THREE.SphereGeometry(0.045*scale, 12, 12),
-    new THREE.MeshStandardMaterial({ color: 0x3d2414, roughness: 0.7 }));
-  pistil.position.y = 0.09*scale;
-  group.add(pistil);
-  return group;
-}
-
-function createStem(height, curveAmount) {
-  const group = new THREE.Group();
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(curveAmount*0.3, height*0.33, curveAmount*0.2),
-    new THREE.Vector3(curveAmount*0.6, height*0.66, -curveAmount*0.3),
-    new THREE.Vector3(curveAmount, height, 0)
-  ]);
-  const tube = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 20, 0.025, 8, false),
-    new THREE.MeshPhysicalMaterial({
-      color: 0x2d6a3e, roughness: 0.55, metalness: 0.05,
-      clearcoat: 0.4, clearcoatRoughness: 0.5,
-      sheen: 0.3, sheenColor: 0x8fbc6a
-    })
-  );
-  tube.castShadow = true;
-  group.add(tube);
-
-  const leafMat = new THREE.MeshPhysicalMaterial({
-    color: 0x3a7d4a, roughness: 0.5, clearcoat: 0.35,
-    side: THREE.DoubleSide, sheen: 0.4, sheenColor: 0xa8d68a
-  });
-  const ls = new THREE.Shape();
-  ls.moveTo(0, 0);
-  ls.bezierCurveTo(0.12, 0.15, 0.16, 0.5, 0.05, 0.85);
-  ls.bezierCurveTo(0.0, 0.9, -0.03, 0.85, -0.02, 0.75);
-  ls.bezierCurveTo(-0.04, 0.45, -0.06, 0.15, 0, 0);
-  const lg = new THREE.ShapeGeometry(ls, 16);
-  const lp = lg.attributes.position;
-  for (let i = 0; i < lp.count; i++) {
-    const y = lp.getY(i);
-    lp.setZ(i, Math.sin(y*2.5)*0.05);
-  }
-  lg.computeVertexNormals();
-  for (let i = 0; i < 2; i++) {
-    const leaf = new THREE.Mesh(lg, leafMat);
-    const p = curve.getPoint(0.3 + i*0.25);
-    leaf.position.copy(p);
-    leaf.rotation.y = i*Math.PI*0.8 + Math.random()*0.5;
-    leaf.rotation.x = -0.4 + i*0.2;
-    leaf.scale.set(1.4, 1.3, 1);
-    leaf.castShadow = true;
-    group.add(leaf);
-  }
-  return { group, topPoint: curve.getPoint(1) };
-}
-
-const bouquet = new THREE.Group();
-scene.add(bouquet);
-
-const pinkShades = [0xff6fa5, 0xff8fb8, 0xffa8c8, 0xff5c9a, 0xffb6d0, 0xff7aa8];
-const tulipData = [
-  { x: 0,     z: 0,     h: 1.55, c: 0.12,  tilt: 0.05 },
-  { x: 0.28,  z: 0.12,  h: 1.42, c: -0.18, tilt: 0.15 },
-  { x: -0.30, z: 0.08,  h: 1.48, c: 0.20,  tilt: -0.14 },
-  { x: 0.16,  z: -0.28, h: 1.35, c: -0.15, tilt: 0.18 },
-  { x: -0.14, z: -0.24, h: 1.40, c: 0.10,  tilt: -0.16 },
-  { x: 0.42,  z: -0.12, h: 1.25, c: -0.25, tilt: 0.28 },
-  { x: -0.40, z: -0.16, h: 1.30, c: 0.22,  tilt: -0.26 },
-  { x: 0.05,  z: 0.32,  h: 1.20, c: 0.08,  tilt: 0.30 },
-  { x: -0.22, z: 0.34,  h: 1.15, c: -0.12, tilt: -0.28 },
-  { x: 0.32,  z: 0.30,  h: 1.18, c: 0.15,  tilt: 0.22 }
-];
-
-tulipData.forEach((data, i) => {
-  const color = pinkShades[i % pinkShades.length];
-  const scale = 0.9 + Math.random()*0.25;
-  const s = createStem(data.h, data.c);
-  s.group.position.set(data.x, 0, data.z);
-  bouquet.add(s.group);
-  const t = createTulip(color, scale);
-  t.position.copy(s.topPoint);
-  t.position.x += data.x;
-  t.position.z += data.z;
-  t.rotation.x = data.tilt;
-  t.rotation.z = -data.tilt*0.6;
-  t.rotation.y = Math.random()*Math.PI*2;
-  bouquet.add(t);
+// Materiales
+const paperMat = new THREE.MeshPhysicalMaterial({
+  color: 0xfff4e6,
+  roughness: 0.7,
+  metalness: 0.0,
+  clearcoat: 0.3,
+  clearcoatRoughness: 0.6,
+  sheen: 0.4,
+  sheenColor: new THREE.Color(0xffd0a0),
+  side: THREE.DoubleSide
+});
+const flapMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffe8d0,
+  roughness: 0.65,
+  metalness: 0.0,
+  clearcoat: 0.35,
+  side: THREE.DoubleSide
+});
+const waxMat = new THREE.MeshPhysicalMaterial({
+  color: 0xb03040,
+  roughness: 0.35,
+  metalness: 0.1,
+  clearcoat: 0.8,
+  clearcoatRoughness: 0.2,
+  sheen: 0.6,
+  sheenColor: new THREE.Color(0xff6080)
+});
+const goldMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd4a030,
+  roughness: 0.25,
+  metalness: 0.9,
+  clearcoat: 0.8,
+  clearcoatRoughness: 0.15
 });
 
-function createWrap() {
+// Dimensiones del sobre
+const W = 2.2, H = 1.5, D = 0.06;
+
+// Cuerpo trasero
+const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), paperMat);
+back.castShadow = true;
+back.receiveShadow = true;
+envelope.add(back);
+
+// Borde decorativo dorado (marco)
+function makeFrame(w, h, thick, mat) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xffe4ec, roughness: 0.85, metalness: 0.0,
-    side: THREE.DoubleSide, transmission: 0.15, thickness: 0.2,
-    sheen: 0.5, sheenColor: 0xffffff
-  });
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.4, 24, 1, true), mat);
-  cone.position.y = 0.7;
-  cone.rotation.x = Math.PI;
-  cone.castShadow = true; cone.receiveShadow = true;
-  g.add(cone);
-  for (let i = 0; i < 16; i++) {
-    const ang = (i/16)*Math.PI*2;
-    const fold = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.55, 2, 2), mat);
-    fold.position.set(Math.cos(ang)*0.95, 1.05, Math.sin(ang)*0.95);
-    fold.rotation.y = -ang + Math.PI/2;
-    fold.rotation.x = -0.35 + Math.random()*0.15;
-    g.add(fold);
-  }
-  const ribbonMat = new THREE.MeshPhysicalMaterial({
-    color: 0xff4f8b, roughness: 0.35, clearcoat: 0.6,
-    sheen: 0.9, sheenColor: 0xffb6d0
-  });
-  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.1, 0.03, 48, 6, 2, 3), ribbonMat);
-  knot.position.set(0, 0.05, 0.85);
-  knot.rotation.x = Math.PI/2;
-  knot.scale.set(1.2, 1.2, 1.2);
-  g.add(knot);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w, thick, thick*1.2), mat);
+  top.position.set(0, h/2, 0);
+  const bot = top.clone(); bot.position.y = -h/2;
+  const left = new THREE.Mesh(new THREE.BoxGeometry(thick, h, thick*1.2), mat);
+  left.position.set(-w/2, 0, 0);
+  const right = left.clone(); right.position.x = w/2;
+  g.add(top, bot, left, right);
   return g;
 }
-const wrap = createWrap();
-wrap.position.y = 0.02;
-bouquet.add(wrap);
+const frame = makeFrame(W*0.94, H*0.94, 0.02, goldMat);
+frame.position.z = D/2 + 0.005;
+envelope.add(frame);
 
-bouquet.position.set(0, 0.3, 0);
-bouquet.scale.set(1.3, 1.3, 1.3);
+// Solapa frontal (triángulo inferior)
+const frontShape = new THREE.Shape();
+frontShape.moveTo(-W/2, -H/2);
+frontShape.lineTo(W/2, -H/2);
+frontShape.lineTo(W/2, 0);
+frontShape.lineTo(0, -H*0.35);
+frontShape.lineTo(-W/2, 0);
+frontShape.closePath();
+const frontGeo = new THREE.ExtrudeGeometry(frontShape, {
+  depth: D*0.8, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2
+});
+const front = new THREE.Mesh(frontGeo, paperMat);
+front.position.z = D*0.5;
+front.castShadow = true;
+front.receiveShadow = true;
+envelope.add(front);
 
-const pc = 160;
+// Solapa superior que se abre
+const flapShape = new THREE.Shape();
+flapShape.moveTo(-W/2, 0);
+flapShape.lineTo(0, H*0.35);
+flapShape.lineTo(W/2, 0);
+flapShape.lineTo(W/2, H/2);
+flapShape.lineTo(-W/2, H/2);
+flapShape.closePath();
+const flapGeo = new THREE.ExtrudeGeometry(flapShape, {
+  depth: D*0.8, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2
+});
+// Pivote en la parte superior del sobre
+const flapPivot = new THREE.Group();
+flapPivot.position.set(0, H/2, 0);
+envelope.add(flapPivot);
+const flap = new THREE.Mesh(flapGeo, flapMat);
+flap.geometry.translate(0, -H/2, 0);
+flap.position.z = D*0.5;
+flap.castShadow = true;
+flap.receiveShadow = true;
+flapPivot.add(flap);
+
+// Sello de cera circular
+const sealGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 32);
+const seal = new THREE.Mesh(sealGeo, waxMat);
+seal.rotation.x = Math.PI/2;
+seal.position.set(0, 0.05, D*0.9);
+seal.castShadow = true;
+envelope.add(seal);
+
+// Detalle del sello: pequeño sol en relieve
+const sunRelief = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 8, 24), goldMat);
+sunRelief.position.set(0, 0.05, D*0.9 + 0.035);
+envelope.add(sunRelief);
+const sunCenter = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 16), goldMat);
+sunCenter.position.set(0, 0.05, D*0.9 + 0.035);
+envelope.add(sunCenter);
+
+// Rayos del sol del sello
+for (let i = 0; i < 8; i++) {
+  const ang = (i/8) * Math.PI * 2;
+  const ray = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.05, 0.01), goldMat);
+  ray.position.set(
+    Math.cos(ang) * 0.11,
+    0.05 + Math.sin(ang) * 0.11,
+    D*0.9 + 0.035
+  );
+  ray.rotation.z = ang;
+  envelope.add(ray);
+}
+
+// Posicionar sobre
+envelope.position.set(0, 0.2, 0);
+envelope.rotation.x = -0.1;
+
+// ===== Partículas doradas flotantes =====
+const pc = 200;
 const pg = new THREE.BufferGeometry();
 const pp = new Float32Array(pc*3);
 const pcolors = new Float32Array(pc*3);
-const palette = [new THREE.Color(0xffb6d0), new THREE.Color(0xff8fb8), new THREE.Color(0xffe4ec), new THREE.Color(0xffd700)];
+const palette = [
+  new THREE.Color(0xffd700),
+  new THREE.Color(0xffa060),
+  new THREE.Color(0xffe4b0),
+  new THREE.Color(0xffc0cb)
+];
 for (let i = 0; i < pc; i++) {
-  pp[i*3] = (Math.random()-0.5)*12;
-  pp[i*3+1] = Math.random()*6;
-  pp[i*3+2] = (Math.random()-0.5)*12;
+  pp[i*3] = (Math.random()-0.5)*14;
+  pp[i*3+1] = (Math.random()-0.5)*10;
+  pp[i*3+2] = (Math.random()-0.5)*10;
   const c = palette[Math.floor(Math.random()*palette.length)];
   pcolors[i*3] = c.r; pcolors[i*3+1] = c.g; pcolors[i*3+2] = c.b;
 }
 pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
 pg.setAttribute('color', new THREE.BufferAttribute(pcolors, 3));
 const particles = new THREE.Points(pg, new THREE.PointsMaterial({
-  size: 0.045, vertexColors: true, transparent: true, opacity: 0.85,
+  size: 0.05, vertexColors: true, transparent: true, opacity: 0.8,
   blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
 }));
 scene.add(particles);
 
+// ===== Interacción =====
+let opened = false;
+let openingProgress = 0;
+const letterCard = document.getElementById('letter-card');
+const hint = document.getElementById('hint');
+
+// Raycaster para detectar toque en el sobre
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+function onPointerDown(event) {
+  // Si ya está abierta, tocar fuera cierra
+  if (opened) {
+    const rect = letterCard.getBoundingClientRect();
+    const x = event.clientX;
+    const y = event.clientY;
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+      closeLetter();
+    }
+    return;
+  }
+
+  // Calcular posición del toque en coordenadas normalizadas
+  const touch = event.touches ? event.touches[0] : event;
+  mouse.x = (touch.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(touch.clientY / innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const intersects = raycaster.intersectObjects([envelope], true);
+  if (intersects.length > 0) {
+    openLetter();
+  }
+}
+
+function openLetter() {
+  if (opened) return;
+  opened = true;
+  hint.style.opacity = '0';
+  setTimeout(() => {
+    letterCard.classList.add('visible');
+  }, 600);
+}
+
+function closeLetter() {
+  opened = false;
+  letterCard.classList.remove('visible');
+  hint.style.opacity = '1';
+}
+
+renderer.domElement.addEventListener('pointerdown', onPointerDown);
+// También en toda la ventana por si acaso
+window.addEventListener('pointerdown', (e) => {
+  if (!opened) {
+    // Solo procesar si el toque no es en la carta
+    const rect = letterCard.getBoundingClientRect();
+    if (letterCard.classList.contains('visible')) return;
+    onPointerDown(e);
+  }
+});
+
+// ===== Animación =====
 const clock = new THREE.Clock();
-const bouquetBaseY = bouquet.position.y;
 
 function animate() {
   requestAnimationFrame(animate);
   const t = clock.getElapsedTime();
-  bouquet.position.y = bouquetBaseY + Math.sin(t*0.9)*0.04;
-  bouquet.rotation.y = Math.sin(t*0.3)*0.04;
 
+  // Flotación suave del sobre
+  envelope.position.y = 0.2 + Math.sin(t * 0.8) * 0.06;
+  envelope.rotation.z = Math.sin(t * 0.5) * 0.02;
+  envelope.rotation.y = Math.sin(t * 0.3) * 0.05;
+
+  // Animación de apertura de la solapa
+  if (opened && openingProgress < 1) {
+    openingProgress += 0.03;
+    if (openingProgress > 1) openingProgress = 1;
+  } else if (!opened && openingProgress > 0) {
+    openingProgress -= 0.05;
+    if (openingProgress < 0) openingProgress = 0;
+  }
+
+  // Rotar la solapa hacia atrás (180 grados)
+  flapPivot.rotation.x = -openingProgress * Math.PI * 0.85;
+
+  // El sello se desvanece al abrir
+  seal.material.opacity = 1 - openingProgress;
+  seal.material.transparent = openingProgress > 0;
+  sunRelief.material.opacity = 1 - openingProgress;
+  sunRelief.material.transparent = openingProgress > 0;
+  sunCenter.material.opacity = 1 - openingProgress;
+  sunCenter.material.transparent = openingProgress > 0;
+
+  // El sobre se aparta un poco cuando se abre
+  const targetY = opened ? -0.8 : 0.2;
+  envelope.position.y += (targetY - envelope.position.y) * 0.05;
+
+  // Partículas ascendiendo
   const pos = particles.geometry.attributes.position.array;
   for (let i = 0; i < pc; i++) {
-    pos[i*3+1] += 0.004;
-    if (pos[i*3+1] > 6) {
-      pos[i*3+1] = 0;
-      pos[i*3] = (Math.random()-0.5)*12;
-      pos[i*3+2] = (Math.random()-0.5)*12;
+    pos[i*3+1] += 0.005 + Math.sin(t + i) * 0.002;
+    pos[i*3] += Math.sin(t * 0.5 + i) * 0.002;
+    if (pos[i*3+1] > 5) {
+      pos[i*3+1] = -5;
+      pos[i*3] = (Math.random()-0.5)*14;
+      pos[i*3+2] = (Math.random()-0.5)*10;
     }
   }
   particles.geometry.attributes.position.needsUpdate = true;
 
-  controls.update();
+  // Cámara: leve acercamiento al abrir
+  const targetZ = opened ? 4.8 : (innerWidth < innerHeight ? 6.5 : 5.5);
+  camera.position.z += (targetZ - camera.position.z) * 0.03;
+
   renderer.render(scene, camera);
 }
 animate();
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
-  setCameraForViewport();
+  setCamera();
   renderer.setSize(innerWidth, innerHeight);
 });
 </script>
