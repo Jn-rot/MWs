@@ -201,13 +201,13 @@
 
   .hero{
     position:relative;
+    z-index:30;
     min-height:100svh;
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
-    padding:max(4.5rem, calc(env(safe-area-inset-top) + 2.4rem)) 1.15rem clamp(5rem, 10vh, 7rem);
-    perspective:1400px;
+    justify-content:0;
+    padding:max(2rem, calc(env(safe-area-inset-top) + 1.6rem)) 1.15rem max(2.5rem, calc(env(safe-area-inset-bottom) + 1.6rem));
   }
   .hero-inner{
     width:100%;
@@ -215,9 +215,18 @@
     display:flex;
     flex-direction:column;
     align-items:center;
-    transform-style:preserve-3d;
-    will-change:transform;
+    transform-style:none;
   }
+  .hero-inner .player-card{
+    order:1;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:min(92vw,620px);
+    margin-top:0;
+  }
+  .hero-inner .hero-head{order:2;margin-top:0}
   .hero-head{
     text-align:center;
     max-width:620px;
@@ -474,7 +483,9 @@
   .reveal.is-in{opacity:1;translate:0 0}
 
   .letter-section{
+    position:relative;
     max-width:820px;
+    z-index:40;
     margin-inline:auto;
     padding:clamp(4.5rem, 10vh, 7.5rem) 1.15rem;
   }
@@ -574,7 +585,7 @@
   }
   .letter .signature span{display:inline-block;font-size:.7em;translate:0 -2px}
 
-  .reel-section{position:relative;padding:clamp(3.5rem, 8vh, 6rem) 0 clamp(4rem, 9vh, 6.5rem)}
+  .reel-section{position:relative;padding:clamp(3.5rem, 8vh, 6rem) 0 clamp(4rem, 9vh, 6.5rem);z-index:40;}
   .reel-head{
     max-width:640px;
     margin:0 auto clamp(1.2rem, 3vh, 2rem);
@@ -686,6 +697,7 @@
 
   .finale{
     position:relative;
+    z-index:40;
     min-height:82svh;
     display:flex;
     flex-direction:column;
@@ -959,31 +971,37 @@
   }
 
   [hidden]{display:none !important}
-  .file-hint{
-    position:fixed;
-    top:14px;
-    left:50%;
-    translate:-50% 0;
-    z-index:65;
-    width:min(92vw, 620px);
-    display:flex;
-    align-items:center;
-    gap:.9rem;
-    padding:.7rem .9rem .7rem 1.1rem;
-    border-radius:18px;
-    background:rgba(60,18,34,.82);
-    color:#ffd9e6;
-    font-size:.62rem;
-    line-height:1.5;
-    letter-spacing:.02em;
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
-    box-shadow:0 20px 40px -20px rgba(0,0,0,.45);
+
+  .player-fallback{
+    position:absolute;
+    inset:0;
+    z-index:4;
+    display:none;
+    place-content:center;
+    justify-items:center;
+    gap:.8rem;
+    background:rgba(22,8,18,.94);
+    text-align:center;
+    padding:1rem;
+    pointer-events:none;
   }
-  .file-hint[hidden]{display:none !important}
-  .file-hint p{margin:0}
-  .file-hint code{font-family:ui-monospace,monospace;font-size:.62rem;background:rgba(255,255,255,.12);padding:.3rem .5rem;border-radius:8px;letter-spacing:0}
-  .file-hint button{border:0;background:rgba(255,255,255,.12);color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:.7rem;line-height:1}
+  .player-fallback.is-open{display:grid}
+  .player-fallback p{color:#f3c9da;font-size:.78rem;line-height:1.6;max-width:34ch;margin:0}
+  .player-fallback a{
+    display:inline-flex;
+    min-height:46px;
+    align-items:center;
+    justify-content:center;
+    padding:.8rem 1.4rem;
+    border-radius:999px;
+    background:linear-gradient(120deg, #ff9bb8, #e65988);
+    color:#fff;
+    font-size:.68rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    text-decoration:none;
+    pointer-events:auto;
+  }
 
   @media (max-width:1240px){
     .sticker.hide-lg{display:none}
@@ -1058,11 +1076,7 @@
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-<div class="file-hint" id="fileHint" role="status">
-  <p>El video de YouTube no reproduce desde archivos locales (error 153). Abre esta página con un servidor local para que suene.</p>
-  <code>python3 -m http.server 8000</code>
-  <button type="button" id="fileHintClose" aria-label="Cerrar">×</button>
-</div>
+
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="intro-card">
@@ -1079,15 +1093,15 @@
         <path fill="url(#heartGrad)" d="M16 29S0 18.5 0 9.5C0 4.25 4.25 0 9.5 0 12.5 0 15 1.5 16 3.5c1-2 3.5-3.5 6.5-3.5C27.75 0 32 4.25 32 9.5 32 18.5 16 29 16 29z"/>
       </svg>
     </div>
-    <p class="intro-kicker">para ti, mi amor</p>
-    <h2 id="introTitle">Un momento<br><em>para nosotras</em></h2>
-    <p class="intro-sub">Esta mañana hice algo pequeño para ti. Abre con calma.</p>
+    <p class="intro-kicker"></p>
+    <h2 id="introTitle">Espero te guste mucho<br></h2>
+    <p class="intro-sub"> Te quiero</p>
     <button class="intro-btn is-loading" id="startBtn" type="button" disabled>
-      <span class="intro-btn-heart" aria-hidden="true">♥</span>
+      <span class="intro-btn-heart" aria-hidden="true"></span>
       <span id="startLabel">Preparando nuestro momento…</span>
       <span class="intro-spinner" aria-hidden="true"></span>
     </button>
-    <p class="intro-hint">con sonido · mejor con auriculares</p>
+    <p class="intro-hint"></p>
   </div>
 </div>
 
@@ -1097,7 +1111,7 @@
     <div class="hero-inner" id="heroInner">
       <header class="hero-head">
         <p class="eyebrow">esta mañana · para ti</p>
-        <h1>Un momento<br><em>para nosotras</em></h1>
+        <h1>Un momento<br><em>para nosotros</em></h1>
         <p class="hero-sub">Hay canciones que suenan distinto cuando pienso en ti.</p>
       </header>
 
@@ -1111,12 +1125,16 @@
             <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zm0-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
             <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm13.6 1.1-1.4 1.4 1.8 1.8-1.8 1.8 1.4 1.4 1.8-1.8 1.8 1.8 1.4-1.4-1.8-1.8 1.8-1.8-1.4-1.4-1.8 1.8-1.8-1.8z"/></svg>
           </button>
+          <div class="player-fallback" id="playerFallback">
+            <p>La canción necesita un servidor local para reproducirse aquí.</p>
+            <a href="https://www.youtube.com/watch?v=PiSfroMnqWA" target="_blank" rel="noopener noreferrer">Escuchar en YouTube</a>
+          </div>
         </div>
         <div class="player-meta">
           <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div>
-            <p class="track">nuestra canción</p>
-            <p class="track-note" id="playerStatus">se reproduce sola · toca el video para pausar</p>
+            <p class="track">Te amo</p>
+            
           </div>
         </div>
       </div>
@@ -1324,6 +1342,10 @@
         onError: function(){
           apiFailed = true;
           setStatus('no se pudo cargar el video · revisa la conexión');
+          const fallback = $('#playerFallback');
+          if (fallback) fallback.classList.add('is-open');
+          const frame = document.querySelector('#ytPlayer iframe');
+          if (frame) frame.style.display = 'none';
         }
       }
     });
@@ -1415,6 +1437,8 @@
     vibrate(14);
     bindOrientation();
     playWithSound();
+    if (heroInner) heroInner.style.transform = 'none';
+    window.scrollTo({ top: 0, behavior: 'auto' });
     if (!playerReady){
       setStatus('preparando la canción…');
       window.setTimeout(function(){
@@ -1586,7 +1610,7 @@
         const ty = (currentY * node.depth * 26 - scrollTop * node.depth * 0.035).toFixed(2);
         node.el.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
       });
-      if (heroInner){
+      if (heroInner && !started){
         heroInner.style.transform = 'rotateX(' + (-currentY * 2.4).toFixed(2) + 'deg) rotateY(' + (currentX * 2.4).toFixed(2) + 'deg) translate3d(' + (-currentX * 8).toFixed(2) + 'px,' + (-currentY * 6).toFixed(2) + 'px,0)';
       }
       window.requestAnimationFrame(parallax);
@@ -1716,12 +1740,50 @@
         if (entry.isIntersecting){
           entry.target.classList.add('is-in');
           observer.unobserve(entry.target);
+          if (entry.target === $('.reel-wrap')) startAuto();
         }
       });
     }, { threshold: 0.16, rootMargin: '0px 0px -6% 0px' });
     revealItems.forEach(function(el){ observer.observe(el); });
   } else {
     revealItems.forEach(function(el){ el.classList.add('is-in'); });
+  }
+
+  const reelAutoWrap = $('.reel-wrap');
+  let autoTimer = null;
+  function nextAuto(){
+    const cards = $$('.reel-card');
+    if (!cards.length) return;
+    const first = cards[0].getBoundingClientRect();
+    const r = reel ? reel.getBoundingClientRect() : { left: 0 };
+    const w = cards[0].offsetWidth;
+    const gap = parseFloat(getComputedStyle(reel).columnGap) || 0;
+    const current = reel ? reel.scrollLeft : 0;
+    let target = current + w + gap;
+    const max = reel ? (reel.scrollWidth - reel.clientWidth) : 0;
+    if (target >= max - 1){
+      target = first.left - r.left;
+    }
+    if (target < 0) target = 0;
+    if (reel){
+      const behavior = reduced ? 'auto' : 'smooth';
+      try { reel.scrollTo({ left: target, behavior: behavior }); } catch (err) { reel.scrollLeft = target; }
+    }
+  }
+  function startAuto(){
+    if (reel && !reduced && !autoTimer){
+      autoTimer = window.setInterval(function(){ nextAuto(); }, 3400);
+    }
+  }
+  function stopAuto(){
+    if (autoTimer){
+      window.clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+  if (reelAutoWrap){
+    reelAutoWrap.addEventListener('mouseenter', stopAuto);
+    reelAutoWrap.addEventListener('mouseleave', startAuto);
   }
 
   const reel = $('#reel');
@@ -1738,6 +1800,7 @@
       dragStartX = event.clientX;
       dragStartLeft = reel.scrollLeft;
       reel.classList.add('is-dragging');
+      stopAuto();
       try { reel.setPointerCapture(event.pointerId); } catch (err) {}
     });
 
@@ -1753,6 +1816,7 @@
       dragging = false;
       reel.classList.remove('is-dragging');
       try { reel.releasePointerCapture(event.pointerId); } catch (err) {}
+      startAuto();
     }
 
     reel.addEventListener('pointerup', endDrag);
@@ -1798,15 +1862,6 @@
   updateSoundUI();
   if (introTitle) introTitle.setAttribute('tabindex', '-1');
 
-  const fileHint = $('#fileHint');
-  if (fileHint){
-    const closeBtn = $('#fileHintClose');
-    if (closeBtn){
-      closeBtn.addEventListener('click', function(){
-        fileHint.setAttribute('hidden', '');
-      });
-    }
-  }
 })();
 </script>
 </body>
