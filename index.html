@@ -1,517 +1,336 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Buenos días ☀️</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; overflow: hidden;
-    font-family: 'Georgia', serif;
-    background: radial-gradient(ellipse at top, #ffd89b 0%, #ff9a76 30%, #c96b8a 65%, #3a1a3a 100%);
-    height: 100vh; height: 100dvh;
-    width: 100vw;
-  }
-  #canvas-container {
-    position: fixed; inset: 0;
-    z-index: 1;
-  }
-  /* Instrucción inicial */
-  #hint {
-    position: fixed;
-    bottom: 8%;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(255,255,255,0.95);
-    font-size: clamp(0.85em, 3.4vw, 1em);
-    letter-spacing: 1px;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.4);
-    z-index: 5;
-    animation: pulse 2s ease-in-out infinite;
-    pointer-events: none;
-    transition: opacity 0.5s;
-  }
-  @keyframes pulse {
-    0%,100% { opacity: 0.6; }
-    50%     { opacity: 1; }
-  }
-  /* Carta HTML superpuesta (aparece al abrir el sobre) */
-  #letter-card {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.7);
-    width: min(86vw, 400px);
-    background: linear-gradient(160deg, #fffaf0 0%, #ffe8d6 100%);
-    padding: 30px 28px 26px;
-    border-radius: 18px;
-    text-align: center;
-    z-index: 6;
-    box-shadow:
-      0 25px 60px rgba(80, 20, 40, 0.5),
-      0 0 0 1px rgba(255, 200, 150, 0.4) inset,
-      0 0 80px rgba(255, 180, 120, 0.3);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-    border: 1px solid rgba(255, 200, 160, 0.6);
-  }
-  #letter-card.visible {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    pointer-events: auto;
-  }
-  #letter-card::before {
-    content: '';
-    position: absolute;
-    top: 10px; left: 10px; right: 10px; bottom: 10px;
-    border: 1px dashed rgba(200, 120, 100, 0.35);
-    border-radius: 12px;
-    pointer-events: none;
-  }
-  #letter-card h1 {
-    color: #c9624a;
-    font-size: clamp(1.4em, 6vw, 1.9em);
-    margin: 0 0 4px;
-    letter-spacing: 1px;
-    font-weight: normal;
-  }
-  #letter-card .sun {
-    font-size: clamp(1.8em, 8vw, 2.4em);
-    margin: 4px 0 10px;
-    display: block;
-    animation: sunSpin 8s linear infinite;
-  }
-  @keyframes sunSpin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-  #letter-card .divider {
-    width: 60px;
-    height: 1px;
-    background: linear-gradient(to right, transparent, #c9624a, transparent);
-    margin: 12px auto;
-  }
-  #letter-card p {
-    color: #6b4a3a;
-    line-height: 1.85;
-    font-size: clamp(0.88em, 3.6vw, 1em);
-    margin: 0 0 8px;
-    font-style: italic;
-  }
-  #letter-card .firma {
-    color: #c9624a;
-    font-size: clamp(0.85em, 3.4vw, 0.95em);
-    margin-top: 16px;
-    font-style: normal;
-    letter-spacing: 2px;
-  }
-  #letter-card .close-hint {
-    color: rgba(150, 100, 80, 0.6);
-    font-size: 0.72em;
-    margin-top: 14px;
-    letter-spacing: 1px;
-  }
-  @media (max-height: 600px) {
-    #letter-card { padding: 20px 20px 18px; }
-    #letter-card p { line-height: 1.6; font-size: 0.82em; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti, esta mañana</title>
+  <style>
+    /* Estilo general — minimalista, cálido, sin emojis, original */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f9f2e7 0%, #f5e6d3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    /* Tarjeta principal: textura sutil, borde delicado */
+    .card {
+      max-width: 680px;
+      width: 100%;
+      background: rgba(255, 252, 245, 0.8);
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(200, 170, 140, 0.3);
+      border-radius: 48px 16px 48px 16px;
+      box-shadow: 0 20px 40px -12px rgba(90, 60, 40, 0.15), 
+                  inset 0 1px 4px rgba(255, 255, 255, 0.6);
+      padding: 3rem 2.5rem;
+      transition: box-shadow 0.4s ease, transform 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pequeño acento decorativo (sin emojis) */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 1.5rem;
+      left: 2rem;
+      width: 70px;
+      height: 2px;
+      background: #c7a27b;
+      opacity: 0.5;
+      border-radius: 4px;
+    }
+
+    .card::after {
+      content: "· · ·";
+      position: absolute;
+      bottom: 1.2rem;
+      right: 2rem;
+      color: #b2947a;
+      font-size: 1.2rem;
+      letter-spacing: 6px;
+      opacity: 0.4;
+      font-weight: 300;
+    }
+
+    /* Título con calidez */
+    .title {
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: #4e3e2f;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      line-height: 1.2;
+      font-style: italic;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title span {
+      display: block;
+      font-size: 1.1rem;
+      font-style: normal;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #a4815e;
+      margin-bottom: 0.75rem;
+      font-weight: 300;
+      opacity: 0.7;
+    }
+
+    /* Texto principal: personal, cálido, no generativo */
+    .message {
+      font-size: 1.3rem;
+      line-height: 1.7;
+      color: #3e332a;
+      margin: 2rem 0 2.5rem 0;
+      font-weight: 400;
+      padding-right: 0.5rem;
+      position: relative;
+      z-index: 2;
+      border-left: 3px solid #dcc9b2;
+      padding-left: 1.6rem;
+      font-style: normal;
+      text-align: left;
+    }
+
+    .message p {
+      margin-bottom: 1.4rem;
+    }
+
+    .message p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Firma sutil, manuscrita simulada */
+    .signature {
+      text-align: right;
+      font-size: 1.2rem;
+      color: #7a624b;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      margin-top: 1rem;
+      border-top: 1px dashed #d9c6b2;
+      padding-top: 1.8rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .signature .heart-line {
+      display: inline-block;
+      width: 36px;
+      height: 1px;
+      background: #bb9b7d;
+      margin-right: 10px;
+      vertical-align: middle;
+      opacity: 0.5;
+    }
+
+    /* Zona interactiva: botón y revelación sutil */
+    .interactive-zone {
+      margin-top: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .reveal-btn {
+      background: transparent;
+      border: 1px solid #b89b7e;
+      color: #5a4636;
+      font-family: 'Georgia', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 2px 8px rgba(150, 120, 90, 0.1);
+      backdrop-filter: blur(2px);
+      background: rgba(255, 250, 240, 0.4);
+      width: fit-content;
+      min-width: 200px;
+    }
+
+    .reveal-btn:hover {
+      background: #efe2d4;
+      border-color: #9b7a5c;
+      color: #3e2e20;
+      box-shadow: 0 8px 16px -6px rgba(120, 90, 60, 0.2);
+      letter-spacing: 0.25em;
+    }
+
+    .reveal-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Mensaje oculto que aparece con el clic */
+    .hidden-message {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.5s ease, margin 0.4s ease;
+      margin-top: 0;
+      font-size: 1.25rem;
+      line-height: 1.7;
+      color: #5e4b38;
+      text-align: center;
+      font-style: italic;
+      width: 100%;
+      border-radius: 20px;
+      background: rgba(235, 218, 200, 0.2);
+      backdrop-filter: blur(2px);
+      padding: 0 1rem;
+    }
+
+    .hidden-message.show {
+      max-height: 200px;
+      opacity: 1;
+      margin-top: 2rem;
+      padding: 1.4rem 1.8rem;
+      border: 1px solid rgba(180, 150, 120, 0.3);
+      box-shadow: inset 0 1px 10px rgba(255, 245, 235, 0.8);
+    }
+
+    .hidden-message .soft-detail {
+      display: block;
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      color: #aa8a6c;
+      font-style: normal;
+      text-transform: uppercase;
+    }
+
+    /* Animación de entrada muy suave */
+    @keyframes softAppear {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      animation: softAppear 1.2s cubic-bezier(0.15, 0.85, 0.3, 1) forwards;
+    }
+
+    /* Adaptación a móviles */
+    @media (max-width: 480px) {
+      .card {
+        padding: 2.2rem 1.6rem;
+        border-radius: 32px 12px 32px 12px;
+      }
+      .title {
+        font-size: 2.2rem;
+      }
+      .message {
+        font-size: 1.15rem;
+        padding-left: 1rem;
+      }
+      .reveal-btn {
+        font-size: 0.8rem;
+        padding: 0.7rem 1.2rem;
+        min-width: 160px;
+        letter-spacing: 0.15em;
+      }
+      .hidden-message {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* Detalle adicional: línea decorativa que no distrae */
+    .leaf-accent {
+      position: absolute;
+      bottom: 2rem;
+      left: 1.5rem;
+      font-size: 2rem;
+      opacity: 0.1;
+      color: #8b735b;
+      font-family: serif;
+      transform: rotate(10deg);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
 </head>
 <body>
+  <div class="card">
+    <!-- pequeño acento tipográfico, sin emoji -->
+    <div class="leaf-accent">❧</div>
 
-<div id="canvas-container"></div>
-<div id="hint">✨ Toca el sobre ✨</div>
+    <h1 class="title">
+      <span>para esta mañana</span>
+      Un detalle para ti
+    </h1>
 
-<div id="letter-card">
-  <span class="sun">☀️</span>
-  <h1>Buenos días</h1>
-  <div class="divider"></div>
-  <p>
-    Que la luz de esta mañana<br>
-    te encuentre con una sonrisa,<br>
-    que el café sepa mejor hoy<br>
-    y que el día te devuelva<br>
-    todo lo bonito que das.
-  </p>
-  <p style="margin-top:12px;">
-    Hoy es un buen día<br>
-    para ser feliz.
-  </p>
-  <div class="firma">— Con cariño —</div>
-  <div class="close-hint">toca fuera para cerrar</div>
-</div>
+    <div class="message">
+      <p>Me desperté pensando en la luz que entra por tu ventana, en el primer café, en esa calma que traes cuando aún no dices nada.</p>
+      <p>No necesito un motivo enorme para escribirte. Solo quería recordarte que hoy, como ayer, ocupas un lugar bonito en mis pensamientos.</p>
+    </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
+    <div class="signature">
+      <span class="heart-line"></span> Con cariño, siempre.
+    </div>
 
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    <div class="interactive-zone">
+      <button class="reveal-btn" id="revealButton">Abre aquí</button>
+      <div class="hidden-message" id="hiddenMessage">
+        <span>Y si te preguntas por qué, la respuesta es simple: porque tu risa es mi sonido favorito, incluso en silencio.</span>
+        <span class="soft-detail">— guardado para ti —</span>
+      </div>
+    </div>
+  </div>
 
-// ===== Escena =====
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x4a2040, 0.035);
+  <script>
+    (function() {
+      const btn = document.getElementById('revealButton');
+      const hidden = document.getElementById('hiddenMessage');
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
-function setCamera() {
-  const aspect = innerWidth / innerHeight;
-  if (aspect < 1) {
-    camera.position.set(0, 1.2, 6.5);
-    camera.fov = 55;
-  } else {
-    camera.position.set(0, 1.0, 5.5);
-    camera.fov = 42;
-  }
-  camera.updateProjectionMatrix();
-}
-setCamera();
+      // Añadimos un pequeño retraso en la animación y cambiamos el texto del botón
+      btn.addEventListener('click', function() {
+        // Alternar clase show para mostrar/ocultar el mensaje
+        const isShown = hidden.classList.contains('show');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
-renderer.setClearColor(0x000000, 0);
-document.getElementById('canvas-container').appendChild(renderer.domElement);
+        if (isShown) {
+          hidden.classList.remove('show');
+          btn.textContent = 'Abre aquí';
+        } else {
+          hidden.classList.add('show');
+          btn.textContent = 'Un pequeño secreto';
+        }
 
-// Sin controles (la cámara se mueve sola con la animación)
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.enabled = false; // desactivado, todo es animación
+        // Pequeño efecto de feedback en el botón (opcional, sin emojis)
+        btn.style.transform = 'scale(0.96)';
+        setTimeout(() => {
+          btn.style.transform = '';
+        }, 120);
+      });
 
-// ===== Iluminación cálida de amanecer =====
-scene.add(new THREE.AmbientLight(0xffd0a0, 0.7));
+      // Un toque extra: al hacer clic en cualquier parte del mensaje oculto, se vuelve a cerrar suavemente.
+      // (Comportamiento opcional, pero añade interactividad)
+      hidden.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (hidden.classList.contains('show')) {
+          hidden.classList.remove('show');
+          btn.textContent = 'Abre aquí';
+        }
+      });
 
-const sunLight = new THREE.DirectionalLight(0xffb060, 3.5);
-sunLight.position.set(-3, 6, 4);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024, 1024);
-sunLight.shadow.camera.near = 0.5;
-sunLight.shadow.camera.far = 25;
-sunLight.shadow.camera.left = -5;
-sunLight.shadow.camera.right = 5;
-sunLight.shadow.camera.top = 5;
-sunLight.shadow.camera.bottom = -5;
-sunLight.shadow.bias = -0.0005;
-scene.add(sunLight);
-
-const warmFill = new THREE.PointLight(0xff9060, 2.0, 15, 2);
-warmFill.position.set(3, 2, 3);
-scene.add(warmFill);
-
-const rimLight = new THREE.PointLight(0xff6fa5, 2.5, 15, 2);
-rimLight.position.set(0, 3, -5);
-scene.add(rimLight);
-
-// ===== Suelo sutil (reflejo) =====
-const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(10, 64),
-  new THREE.MeshStandardMaterial({
-    color: 0x2a1030, roughness: 0.2, metalness: 0.8,
-    transparent: true, opacity: 0.35
-  })
-);
-floor.rotation.x = -Math.PI/2;
-floor.position.y = -1.0;
-floor.receiveShadow = true;
-scene.add(floor);
-
-// ===== SOBRE 3D =====
-const envelope = new THREE.Group();
-scene.add(envelope);
-
-// Materiales
-const paperMat = new THREE.MeshPhysicalMaterial({
-  color: 0xfff4e6,
-  roughness: 0.7,
-  metalness: 0.0,
-  clearcoat: 0.3,
-  clearcoatRoughness: 0.6,
-  sheen: 0.4,
-  sheenColor: new THREE.Color(0xffd0a0),
-  side: THREE.DoubleSide
-});
-const flapMat = new THREE.MeshPhysicalMaterial({
-  color: 0xffe8d0,
-  roughness: 0.65,
-  metalness: 0.0,
-  clearcoat: 0.35,
-  side: THREE.DoubleSide
-});
-const waxMat = new THREE.MeshPhysicalMaterial({
-  color: 0xb03040,
-  roughness: 0.35,
-  metalness: 0.1,
-  clearcoat: 0.8,
-  clearcoatRoughness: 0.2,
-  sheen: 0.6,
-  sheenColor: new THREE.Color(0xff6080)
-});
-const goldMat = new THREE.MeshPhysicalMaterial({
-  color: 0xd4a030,
-  roughness: 0.25,
-  metalness: 0.9,
-  clearcoat: 0.8,
-  clearcoatRoughness: 0.15
-});
-
-// Dimensiones del sobre
-const W = 2.2, H = 1.5, D = 0.06;
-
-// Cuerpo trasero
-const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), paperMat);
-back.castShadow = true;
-back.receiveShadow = true;
-envelope.add(back);
-
-// Borde decorativo dorado (marco)
-function makeFrame(w, h, thick, mat) {
-  const g = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.BoxGeometry(w, thick, thick*1.2), mat);
-  top.position.set(0, h/2, 0);
-  const bot = top.clone(); bot.position.y = -h/2;
-  const left = new THREE.Mesh(new THREE.BoxGeometry(thick, h, thick*1.2), mat);
-  left.position.set(-w/2, 0, 0);
-  const right = left.clone(); right.position.x = w/2;
-  g.add(top, bot, left, right);
-  return g;
-}
-const frame = makeFrame(W*0.94, H*0.94, 0.02, goldMat);
-frame.position.z = D/2 + 0.005;
-envelope.add(frame);
-
-// Solapa frontal (triángulo inferior)
-const frontShape = new THREE.Shape();
-frontShape.moveTo(-W/2, -H/2);
-frontShape.lineTo(W/2, -H/2);
-frontShape.lineTo(W/2, 0);
-frontShape.lineTo(0, -H*0.35);
-frontShape.lineTo(-W/2, 0);
-frontShape.closePath();
-const frontGeo = new THREE.ExtrudeGeometry(frontShape, {
-  depth: D*0.8, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2
-});
-const front = new THREE.Mesh(frontGeo, paperMat);
-front.position.z = D*0.5;
-front.castShadow = true;
-front.receiveShadow = true;
-envelope.add(front);
-
-// Solapa superior que se abre
-const flapShape = new THREE.Shape();
-flapShape.moveTo(-W/2, 0);
-flapShape.lineTo(0, H*0.35);
-flapShape.lineTo(W/2, 0);
-flapShape.lineTo(W/2, H/2);
-flapShape.lineTo(-W/2, H/2);
-flapShape.closePath();
-const flapGeo = new THREE.ExtrudeGeometry(flapShape, {
-  depth: D*0.8, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2
-});
-// Pivote en la parte superior del sobre
-const flapPivot = new THREE.Group();
-flapPivot.position.set(0, H/2, 0);
-envelope.add(flapPivot);
-const flap = new THREE.Mesh(flapGeo, flapMat);
-flap.geometry.translate(0, -H/2, 0);
-flap.position.z = D*0.5;
-flap.castShadow = true;
-flap.receiveShadow = true;
-flapPivot.add(flap);
-
-// Sello de cera circular
-const sealGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 32);
-const seal = new THREE.Mesh(sealGeo, waxMat);
-seal.rotation.x = Math.PI/2;
-seal.position.set(0, 0.05, D*0.9);
-seal.castShadow = true;
-envelope.add(seal);
-
-// Detalle del sello: pequeño sol en relieve
-const sunRelief = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 8, 24), goldMat);
-sunRelief.position.set(0, 0.05, D*0.9 + 0.035);
-envelope.add(sunRelief);
-const sunCenter = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 16), goldMat);
-sunCenter.position.set(0, 0.05, D*0.9 + 0.035);
-envelope.add(sunCenter);
-
-// Rayos del sol del sello
-for (let i = 0; i < 8; i++) {
-  const ang = (i/8) * Math.PI * 2;
-  const ray = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.05, 0.01), goldMat);
-  ray.position.set(
-    Math.cos(ang) * 0.11,
-    0.05 + Math.sin(ang) * 0.11,
-    D*0.9 + 0.035
-  );
-  ray.rotation.z = ang;
-  envelope.add(ray);
-}
-
-// Posicionar sobre
-envelope.position.set(0, 0.2, 0);
-envelope.rotation.x = -0.1;
-
-// ===== Partículas doradas flotantes =====
-const pc = 200;
-const pg = new THREE.BufferGeometry();
-const pp = new Float32Array(pc*3);
-const pcolors = new Float32Array(pc*3);
-const palette = [
-  new THREE.Color(0xffd700),
-  new THREE.Color(0xffa060),
-  new THREE.Color(0xffe4b0),
-  new THREE.Color(0xffc0cb)
-];
-for (let i = 0; i < pc; i++) {
-  pp[i*3] = (Math.random()-0.5)*14;
-  pp[i*3+1] = (Math.random()-0.5)*10;
-  pp[i*3+2] = (Math.random()-0.5)*10;
-  const c = palette[Math.floor(Math.random()*palette.length)];
-  pcolors[i*3] = c.r; pcolors[i*3+1] = c.g; pcolors[i*3+2] = c.b;
-}
-pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
-pg.setAttribute('color', new THREE.BufferAttribute(pcolors, 3));
-const particles = new THREE.Points(pg, new THREE.PointsMaterial({
-  size: 0.05, vertexColors: true, transparent: true, opacity: 0.8,
-  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
-}));
-scene.add(particles);
-
-// ===== Interacción =====
-let opened = false;
-let openingProgress = 0;
-const letterCard = document.getElementById('letter-card');
-const hint = document.getElementById('hint');
-
-// Raycaster para detectar toque en el sobre
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-
-function onPointerDown(event) {
-  // Si ya está abierta, tocar fuera cierra
-  if (opened) {
-    const rect = letterCard.getBoundingClientRect();
-    const x = event.clientX;
-    const y = event.clientY;
-    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
-      closeLetter();
-    }
-    return;
-  }
-
-  // Calcular posición del toque en coordenadas normalizadas
-  const touch = event.touches ? event.touches[0] : event;
-  mouse.x = (touch.clientX / innerWidth) * 2 - 1;
-  mouse.y = -(touch.clientY / innerHeight) * 2 + 1;
-
-  raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects([envelope], true);
-  if (intersects.length > 0) {
-    openLetter();
-  }
-}
-
-function openLetter() {
-  if (opened) return;
-  opened = true;
-  hint.style.opacity = '0';
-  setTimeout(() => {
-    letterCard.classList.add('visible');
-  }, 600);
-}
-
-function closeLetter() {
-  opened = false;
-  letterCard.classList.remove('visible');
-  hint.style.opacity = '1';
-}
-
-renderer.domElement.addEventListener('pointerdown', onPointerDown);
-// También en toda la ventana por si acaso
-window.addEventListener('pointerdown', (e) => {
-  if (!opened) {
-    // Solo procesar si el toque no es en la carta
-    const rect = letterCard.getBoundingClientRect();
-    if (letterCard.classList.contains('visible')) return;
-    onPointerDown(e);
-  }
-});
-
-// ===== Animación =====
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-
-  // Flotación suave del sobre
-  envelope.position.y = 0.2 + Math.sin(t * 0.8) * 0.06;
-  envelope.rotation.z = Math.sin(t * 0.5) * 0.02;
-  envelope.rotation.y = Math.sin(t * 0.3) * 0.05;
-
-  // Animación de apertura de la solapa
-  if (opened && openingProgress < 1) {
-    openingProgress += 0.03;
-    if (openingProgress > 1) openingProgress = 1;
-  } else if (!opened && openingProgress > 0) {
-    openingProgress -= 0.05;
-    if (openingProgress < 0) openingProgress = 0;
-  }
-
-  // Rotar la solapa hacia atrás (180 grados)
-  flapPivot.rotation.x = -openingProgress * Math.PI * 0.85;
-
-  // El sello se desvanece al abrir
-  seal.material.opacity = 1 - openingProgress;
-  seal.material.transparent = openingProgress > 0;
-  sunRelief.material.opacity = 1 - openingProgress;
-  sunRelief.material.transparent = openingProgress > 0;
-  sunCenter.material.opacity = 1 - openingProgress;
-  sunCenter.material.transparent = openingProgress > 0;
-
-  // El sobre se aparta un poco cuando se abre
-  const targetY = opened ? -0.8 : 0.2;
-  envelope.position.y += (targetY - envelope.position.y) * 0.05;
-
-  // Partículas ascendiendo
-  const pos = particles.geometry.attributes.position.array;
-  for (let i = 0; i < pc; i++) {
-    pos[i*3+1] += 0.005 + Math.sin(t + i) * 0.002;
-    pos[i*3] += Math.sin(t * 0.5 + i) * 0.002;
-    if (pos[i*3+1] > 5) {
-      pos[i*3+1] = -5;
-      pos[i*3] = (Math.random()-0.5)*14;
-      pos[i*3+2] = (Math.random()-0.5)*10;
-    }
-  }
-  particles.geometry.attributes.position.needsUpdate = true;
-
-  // Cámara: leve acercamiento al abrir
-  const targetZ = opened ? 4.8 : (innerWidth < innerHeight ? 6.5 : 5.5);
-  camera.position.z += (targetZ - camera.position.z) * 0.03;
-
-  renderer.render(scene, camera);
-}
-animate();
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  setCamera();
-  renderer.setSize(innerWidth, innerHeight);
-});
-</script>
-
+      // Evitar que el clic en el mensaje se propague al body si en algún momento se añade algo más
+      // (no es necesario, pero es limpio)
+    })();
+  </script>
 </body>
 </html>
