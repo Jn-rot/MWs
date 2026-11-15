@@ -1,336 +1,494 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Para ti, esta mañana</title>
-  <style>
-    /* Estilo general — minimalista, cálido, sin emojis, original */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Para ti, mi amor</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow-x:hidden; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(ellipse at 20% 10%, #ffe9ef 0%, #ffd9e3 25%, #f7c9d8 50%, #e8b3c7 80%, #d99cb4 100%);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+    perspective: 1200px;
+    transition: background 1.5s ease;
+  }
 
-    body {
-      min-height: 100vh;
-      background: linear-gradient(145deg, #f9f2e7 0%, #f5e6d3 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Georgia', 'Times New Roman', serif;
-      padding: 1.5rem;
-      margin: 0;
-    }
+  /* Fondo con degradado animado que respira al ritmo */
+  .bg-pulse {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.5), transparent 60%);
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 3.5s ease-in-out infinite;
+    transition: opacity 0.4s;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.25; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.08); }
+  }
 
-    /* Tarjeta principal: textura sutil, borde delicado */
-    .card {
-      max-width: 680px;
-      width: 100%;
-      background: rgba(255, 252, 245, 0.8);
-      backdrop-filter: blur(3px);
-      border: 1px solid rgba(200, 170, 140, 0.3);
-      border-radius: 48px 16px 48px 16px;
-      box-shadow: 0 20px 40px -12px rgba(90, 60, 40, 0.15), 
-                  inset 0 1px 4px rgba(255, 255, 255, 0.6);
-      padding: 3rem 2.5rem;
-      transition: box-shadow 0.4s ease, transform 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
+  /* Partículas flotantes */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,200,220,0.2));
+    animation: floatUp linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) scale(0.6); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+  }
 
-    /* Pequeño acento decorativo (sin emojis) */
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 1.5rem;
-      left: 2rem;
-      width: 70px;
-      height: 2px;
-      background: #c7a27b;
-      opacity: 0.5;
-      border-radius: 4px;
-    }
+  /* Escenario 3D principal */
+  .scene {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.2rem 4rem;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease-out;
+  }
 
-    .card::after {
-      content: "· · ·";
-      position: absolute;
-      bottom: 1.2rem;
-      right: 2rem;
-      color: #b2947a;
-      font-size: 1.2rem;
-      letter-spacing: 6px;
-      opacity: 0.4;
-      font-weight: 300;
-    }
+  /* Encabezado */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    transform: translateZ(40px);
+    animation: softAppear 1.5s cubic-bezier(0.15, 0.85, 0.3, 1) both;
+  }
+  .header small {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: #b4778e;
+    margin-bottom: 0.6rem;
+    font-style: normal;
+    font-weight: 400;
+  }
+  .header h1 {
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 400;
+    color: #6d3e52;
+    font-style: italic;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-shadow: 0 4px 20px rgba(140, 70, 100, 0.15);
+  }
+  .header h1 span {
+    display: block;
+    font-style: normal;
+    font-size: 0.4em;
+    letter-spacing: 0.4em;
+    color: #a56882;
+    margin-top: 0.8rem;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
 
-    /* Título con calidez */
-    .title {
-      font-size: 2.8rem;
-      font-weight: 400;
-      color: #4e3e2f;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.25rem;
-      line-height: 1.2;
-      font-style: italic;
-      position: relative;
-      z-index: 2;
-    }
+  /* Tarjeta del reproductor */
+  .player-card {
+    width: 100%;
+    max-width: 560px;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow:
+      0 30px 60px -20px rgba(120, 50, 80, 0.45),
+      0 15px 30px -10px rgba(80, 30, 50, 0.25),
+      inset 0 1px 0 rgba(255,255,255,0.7);
+    background: rgba(255, 245, 248, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 210, 225, 0.8);
+    position: relative;
+    transform: translateZ(60px) rotateX(2deg);
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.4s ease;
+    animation: softAppear 1.6s cubic-bezier(0.15, 0.85, 0.3, 1) 0.2s both;
+    padding: 0.6rem;
+  }
+  .player-card:hover {
+    transform: translateZ(70px) rotateX(0deg) translateY(-4px);
+    box-shadow: 0 40px 80px -25px rgba(120, 50, 80, 0.5);
+  }
+  .player-frame {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #1a0a12;
+  }
+  .player-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .player-note {
+    text-align: center;
+    padding: 0.7rem 0.5rem 0.2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #b4778e;
+    font-style: normal;
+  }
 
-    .title span {
-      display: block;
-      font-size: 1.1rem;
-      font-style: normal;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: #a4815e;
-      margin-bottom: 0.75rem;
-      font-weight: 300;
-      opacity: 0.7;
-    }
+  /* Stickers 3D flotantes */
+  .sticker {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    will-change: transform;
+    filter: drop-shadow(0 12px 22px rgba(120, 50, 80, 0.3));
+    transition: transform 0.1s linear;
+    opacity: 0;
+    animation: stickerAppear 1s ease forwards, bob linear infinite;
+  }
+  .sticker img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  @keyframes stickerAppear {
+    to { opacity: 1; }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+    50% { transform: translateY(-18px) rotate(3deg) scale(1.05); }
+  }
 
-    /* Texto principal: personal, cálido, no generativo */
-    .message {
-      font-size: 1.3rem;
-      line-height: 1.7;
-      color: #3e332a;
-      margin: 2rem 0 2.5rem 0;
-      font-weight: 400;
-      padding-right: 0.5rem;
-      position: relative;
-      z-index: 2;
-      border-left: 3px solid #dcc9b2;
-      padding-left: 1.6rem;
-      font-style: normal;
-      text-align: left;
-    }
+  /* Mensaje final */
+  .love-note {
+    max-width: 560px;
+    margin: 3rem auto 0;
+    padding: 2rem 1.8rem;
+    text-align: center;
+    color: #5e3346;
+    font-size: clamp(1rem, 2.6vw, 1.15rem);
+    line-height: 1.85;
+    font-style: italic;
+    background: rgba(255, 240, 246, 0.6);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 200, 220, 0.7);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 15px 40px -18px rgba(120, 50, 80, 0.3);
+    transform: translateZ(30px);
+    animation: softAppear 1.8s cubic-bezier(0.15, 0.85, 0.3, 1) 0.6s both;
+  }
+  .love-note::before {
+    content: "❦";
+    display: block;
+    font-size: 1.6rem;
+    color: #c985a0;
+    margin-bottom: 0.8rem;
+    font-style: normal;
+    opacity: 0.7;
+  }
+  .love-note .signature {
+    display: block;
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #a56882;
+    font-style: normal;
+  }
 
-    .message p {
-      margin-bottom: 1.4rem;
-    }
+  @keyframes softAppear {
+    0% { opacity: 0; transform: translateY(20px) translateZ(20px); }
+    100% { opacity: 1; transform: translateY(0) translateZ(40px); }
+  }
 
-    .message p:last-child {
-      margin-bottom: 0;
-    }
+  /* Corazones que laten al ritmo */
+  .beat-heart {
+    position: fixed;
+    bottom: 5%;
+    right: 5%;
+    width: 60px;
+    height: 60px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .beat-heart svg {
+    width: 100%;
+    height: 100%;
+    fill: #e86a92;
+    filter: drop-shadow(0 6px 14px rgba(200, 80, 120, 0.5));
+    animation: heartbeat 1s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.18); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+    60% { transform: scale(1); }
+  }
 
-    /* Firma sutil, manuscrita simulada */
-    .signature {
-      text-align: right;
-      font-size: 1.2rem;
-      color: #7a624b;
-      font-style: italic;
-      letter-spacing: 0.04em;
-      margin-top: 1rem;
-      border-top: 1px dashed #d9c6b2;
-      padding-top: 1.8rem;
-      position: relative;
-      z-index: 2;
-    }
-
-    .signature .heart-line {
-      display: inline-block;
-      width: 36px;
-      height: 1px;
-      background: #bb9b7d;
-      margin-right: 10px;
-      vertical-align: middle;
-      opacity: 0.5;
-    }
-
-    /* Zona interactiva: botón y revelación sutil */
-    .interactive-zone {
-      margin-top: 2.2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .reveal-btn {
-      background: transparent;
-      border: 1px solid #b89b7e;
-      color: #5a4636;
-      font-family: 'Georgia', serif;
-      font-size: 0.95rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      padding: 0.8rem 2rem;
-      border-radius: 40px;
-      cursor: pointer;
-      transition: all 0.35s ease;
-      box-shadow: 0 2px 8px rgba(150, 120, 90, 0.1);
-      backdrop-filter: blur(2px);
-      background: rgba(255, 250, 240, 0.4);
-      width: fit-content;
-      min-width: 200px;
-    }
-
-    .reveal-btn:hover {
-      background: #efe2d4;
-      border-color: #9b7a5c;
-      color: #3e2e20;
-      box-shadow: 0 8px 16px -6px rgba(120, 90, 60, 0.2);
-      letter-spacing: 0.25em;
-    }
-
-    .reveal-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* Mensaje oculto que aparece con el clic */
-    .hidden-message {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: max-height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.5s ease, margin 0.4s ease;
-      margin-top: 0;
-      font-size: 1.25rem;
-      line-height: 1.7;
-      color: #5e4b38;
-      text-align: center;
-      font-style: italic;
-      width: 100%;
-      border-radius: 20px;
-      background: rgba(235, 218, 200, 0.2);
-      backdrop-filter: blur(2px);
-      padding: 0 1rem;
-    }
-
-    .hidden-message.show {
-      max-height: 200px;
-      opacity: 1;
-      margin-top: 2rem;
-      padding: 1.4rem 1.8rem;
-      border: 1px solid rgba(180, 150, 120, 0.3);
-      box-shadow: inset 0 1px 10px rgba(255, 245, 235, 0.8);
-    }
-
-    .hidden-message .soft-detail {
-      display: block;
-      margin-top: 0.7rem;
-      font-size: 0.9rem;
-      letter-spacing: 0.15em;
-      color: #aa8a6c;
-      font-style: normal;
-      text-transform: uppercase;
-    }
-
-    /* Animación de entrada muy suave */
-    @keyframes softAppear {
-      0% { opacity: 0; transform: translateY(12px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      animation: softAppear 1.2s cubic-bezier(0.15, 0.85, 0.3, 1) forwards;
-    }
-
-    /* Adaptación a móviles */
-    @media (max-width: 480px) {
-      .card {
-        padding: 2.2rem 1.6rem;
-        border-radius: 32px 12px 32px 12px;
-      }
-      .title {
-        font-size: 2.2rem;
-      }
-      .message {
-        font-size: 1.15rem;
-        padding-left: 1rem;
-      }
-      .reveal-btn {
-        font-size: 0.8rem;
-        padding: 0.7rem 1.2rem;
-        min-width: 160px;
-        letter-spacing: 0.15em;
-      }
-      .hidden-message {
-        font-size: 1.1rem;
-      }
-    }
-
-    /* Detalle adicional: línea decorativa que no distrae */
-    .leaf-accent {
-      position: absolute;
-      bottom: 2rem;
-      left: 1.5rem;
-      font-size: 2rem;
-      opacity: 0.1;
-      color: #8b735b;
-      font-family: serif;
-      transform: rotate(10deg);
-      pointer-events: none;
-      user-select: none;
-    }
-  </style>
+  /* Responsive */
+  @media (max-width: 600px) {
+    .sticker { filter: drop-shadow(0 8px 14px rgba(120, 50, 80, 0.28)); }
+    .love-note { padding: 1.5rem 1.2rem; margin-top: 2rem; }
+    .beat-heart { width: 44px; height: 44px; bottom: 3%; right: 3%; }
+    .header h1 { font-size: 2rem; }
+  }
+  @media (max-width: 380px) {
+    .header small { letter-spacing: 0.3em; font-size: 0.65rem; }
+    .player-note { font-size: 0.65rem; letter-spacing: 0.15em; }
+  }
+</style>
 </head>
 <body>
-  <div class="card">
-    <!-- pequeño acento tipográfico, sin emoji -->
-    <div class="leaf-accent">❧</div>
 
-    <h1 class="title">
-      <span>para esta mañana</span>
-      Un detalle para ti
+<div class="bg-pulse"></div>
+<div class="particles" id="particles"></div>
+
+<div class="scene" id="scene">
+
+  <div class="header">
+    <small>para ti, esta mañana</small>
+    <h1>Un momento<br>para nosotras
+      <span>con todo mi cariño</span>
     </h1>
-
-    <div class="message">
-      <p>Me desperté pensando en la luz que entra por tu ventana, en el primer café, en esa calma que traes cuando aún no dices nada.</p>
-      <p>No necesito un motivo enorme para escribirte. Solo quería recordarte que hoy, como ayer, ocupas un lugar bonito en mis pensamientos.</p>
-    </div>
-
-    <div class="signature">
-      <span class="heart-line"></span> Con cariño, siempre.
-    </div>
-
-    <div class="interactive-zone">
-      <button class="reveal-btn" id="revealButton">Abre aquí</button>
-      <div class="hidden-message" id="hiddenMessage">
-        <span>Y si te preguntas por qué, la respuesta es simple: porque tu risa es mi sonido favorito, incluso en silencio.</span>
-        <span class="soft-detail">— guardado para ti —</span>
-      </div>
-    </div>
   </div>
 
-  <script>
-    (function() {
-      const btn = document.getElementById('revealButton');
-      const hidden = document.getElementById('hiddenMessage');
+  <div class="player-card" id="playerCard">
+    <div class="player-frame">
+      <!-- Autoplay silenciado para cumplir políticas del navegador.
+           El usuario puede activar el sonido con un clic. -->
+      <iframe
+        id="ytPlayer"
+        src="https://www.youtube.com/embed/PiSfroMnqWA?autoplay=1&mute=1&loop=1&playlist=PiSfroMnqWA&controls=1&modestbranding=1&rel=0&playsinline=1&fs=0"
+        title="Nuestra canción"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="player-note">toca para subir el volumen</div>
+  </div>
 
-      // Añadimos un pequeño retraso en la animación y cambiamos el texto del botón
-      btn.addEventListener('click', function() {
-        // Alternar clase show para mostrar/ocultar el mensaje
-        const isShown = hidden.classList.contains('show');
+  <div class="love-note">
+    Hoy me levanté pensando en ti, y quise regalarte un pedacito de esta mañana.
+    Que esta canción te abrace mientras despiertas, que cada nota te recuerde
+    lo mucho que significas para mí. No hay prisa, no hay nada más importante
+    que este instante en el que piensas en nosotros.
+    <span class="signature">— siempre tuyo</span>
+  </div>
 
-        if (isShown) {
-          hidden.classList.remove('show');
-          btn.textContent = 'Abre aquí';
-        } else {
-          hidden.classList.add('show');
-          btn.textContent = 'Un pequeño secreto';
-        }
+</div>
 
-        // Pequeño efecto de feedback en el botón (opcional, sin emojis)
-        btn.style.transform = 'scale(0.96)';
-        setTimeout(() => {
-          btn.style.transform = '';
-        }, 120);
+<div class="beat-heart" aria-hidden="true">
+  <svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 29S0 18.5 0 9.5C0 4.25 4.25 0 9.5 0 12.5 0 15 1.5 16 3.5c1-2 3.5-3.5 6.5-3.5C27.75 0 32 4.25 32 9.5 32 18.5 16 29 16 29z"/>
+  </svg>
+</div>
+
+<script>
+(function(){
+  // --- Partículas flotantes ---
+  const particlesContainer = document.getElementById('particles');
+  const particleCount = window.innerWidth < 600 ? 18 : 32;
+  for (let i = 0; i < particleCount; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 8 + 3;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (Math.random() * 12 + 10) + 's';
+    p.style.animationDelay = -(Math.random() * 20) + 's';
+    p.style.opacity = Math.random() * 0.5 + 0.3;
+    particlesContainer.appendChild(p);
+  }
+
+  // --- Stickers (Giphy directos) ---
+  // Nota: se usan URLs .webp o .gif accesibles públicamente.
+  const stickersData = [
+    { src: 'https://media.giphy.com/media/nlNg4qMR8k5mi04fup/giphy.webp', w: 100 },
+    { src: 'https://media.giphy.com/media/ofCQ64iDZwfewHXc6p/giphy.gif',  w: 110 },
+    { src: 'https://media.giphy.com/media/xUA7aNGyXZKtin0RUI/giphy.gif',  w: 120 },
+    { src: 'https://media.giphy.com/media/C76fxezzbsqfUy0ZAM/giphy.gif',  w: 105 },
+    { src: 'https://media.giphy.com/media/8jfQLkS8uDle1lyrdl/giphy.gif',  w: 130 },
+    { src: 'https://media.giphy.com/media/bjhfnxjF5gsdSCoQkB/giphy.gif',  w: 100 },
+    { src: 'https://media.giphy.com/media/H0hCZKoldTWPzil50u/giphy.gif',  w: 115 },
+    { src: 'https://media.giphy.com/media/xzqKeRlbpGjgSFtN4f/giphy.gif',  w: 95 },
+    { src: 'https://media.giphy.com/media/mn938k7YJiIhRHSx6J/giphy.gif',  w: 120 },
+    { src: 'https://media.giphy.com/media/PgyumWmz5IFp2ArwVl/giphy.gif',  w: 125 },
+    { src: 'https://media.giphy.com/media/Ksw93PoygvrzSQ8zNB/giphy.gif',  w: 108 }
+  ];
+
+  // Posiciones predefinidas (porcentajes) para evitar superposición caótica
+  const positions = [
+    { top: '8%',  left: '3%'  },
+    { top: '14%', right: '4%' },
+    { top: '28%', left: '6%'  },
+    { top: '38%', right: '3%' },
+    { top: '55%', left: '2%'  },
+    { top: '62%', right: '5%' },
+    { top: '72%', left: '8%'  },
+    { top: '80%', right: '6%' },
+    { top: '20%', left: '45%' },
+    { top: '88%', left: '40%' },
+    { top: '48%', right: '42%' }
+  ];
+
+  const scene = document.getElementById('scene');
+  const stickerEls = [];
+
+  stickersData.forEach((data, i) => {
+    const el = document.createElement('div');
+    el.className = 'sticker';
+    const pos = positions[i % positions.length];
+    // Tamaño relativo al viewport
+    const baseW = window.innerWidth < 600 ? Math.min(data.w * 0.65, 85) : data.w;
+    el.style.width = baseW + 'px';
+    if (pos.top) el.style.top = pos.top;
+    if (pos.left) el.style.left = pos.left;
+    if (pos.right) el.style.right = pos.right;
+
+    // Profundidad 3D variada
+    const z = Math.random() * 80 + 20;
+    el.dataset.z = z;
+    el.style.transform = `translateZ(${z}px)`;
+
+    // Animación "bob" con duraciones y delays distintos
+    const dur = 4 + Math.random() * 4;
+    const delay = Math.random() * 3;
+    el.style.animation = `stickerAppear 0.8s ease ${0.4 + i * 0.12}s forwards, bob ${dur}s ease-in-out ${delay}s infinite`;
+
+    const img = document.createElement('img');
+    img.src = data.src;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = function() {
+      // Si falla la carga, ocultamos suavemente el sticker
+      el.style.transition = 'opacity 0.5s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 600);
+    };
+    el.appendChild(img);
+    scene.appendChild(el);
+    stickerEls.push({ el, z, baseX: 0, baseY: 0 });
+  });
+
+  // --- Parallax con mouse y con giroscopio ---
+  let targetX = 0, targetY = 0;
+  let currentX = 0, currentY = 0;
+
+  function updateParallax() {
+    currentX += (targetX - currentX) * 0.08;
+    currentY += (targetY - currentY) * 0.08;
+
+    // Movemos el escenario
+    scene.style.transform = `rotateY(${currentX * 3}deg) rotateX(${-currentY * 3}deg)`;
+
+    // Cada sticker se mueve según su profundidad
+    stickerEls.forEach(({ el, z }) => {
+      const factor = (z / 100);
+      const tx = currentX * 18 * factor;
+      const ty = currentY * 18 * factor;
+      el.style.transform = `translate3d(${tx}px, ${ty}px, ${z}px)`;
+    });
+
+    requestAnimationFrame(updateParallax);
+  }
+  requestAnimationFrame(updateParallax);
+
+  // Mouse
+  document.addEventListener('mousemove', (e) => {
+    const nx = (e.clientX / window.innerWidth) - 0.5;
+    const ny = (e.clientY / window.innerHeight) - 0.5;
+    targetX = nx;
+    targetY = ny;
+  });
+
+  // Giroscopio (móvil) — con permiso en iOS
+  function handleOrientation(e) {
+    if (e.gamma == null || e.beta == null) return;
+    const gx = Math.max(-30, Math.min(30, e.gamma)) / 30; // -1..1
+    const gy = Math.max(-30, Math.min(30, e.beta - 45)) / 30;
+    targetX = gx;
+    targetY = gy;
+  }
+
+  if (window.DeviceOrientationEvent) {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      // iOS 13+: requiere gesto del usuario
+      const ask = () => {
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation);
+          }
+        }).catch(()=>{});
+        document.removeEventListener('click', ask);
+        document.removeEventListener('touchstart', ask);
+      };
+      document.addEventListener('click', ask, { once: true });
+      document.addEventListener('touchstart', ask, { once: true });
+    } else {
+      window.addEventListener('deviceorientation', handleOrientation);
+    }
+  }
+
+  // --- Efecto "beat" simulado: pulsos sutiles cada cierto tiempo ---
+  // Nota: no es sync real con el audio (imposible por CORS), pero da sensación viva.
+  function pulseElement(el) {
+    el.style.transition = 'transform 0.15s ease-out';
+    el.style.transform = (el.style.transform || '') + ' scale(1.08)';
+    setTimeout(() => {
+      el.style.transform = el.style.transform.replace(' scale(1.08)', '');
+    }, 160);
+  }
+
+  // Latido del corazón ya animado con CSS. Aquí damos "respiración" al fondo
+  setInterval(() => {
+    document.querySelector('.bg-pulse').style.opacity = '0.7';
+    setTimeout(() => {
+      document.querySelector('.bg-pulse').style.opacity = '0.4';
+    }, 300);
+  }, 2000);
+
+  // --- Reajuste responsive de stickers al cambiar tamaño ---
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      stickerEls.forEach(({ el }, i) => {
+        const data = stickersData[i];
+        const baseW = window.innerWidth < 600 ? Math.min(data.w * 0.65, 85) : data.w;
+        el.style.width = baseW + 'px';
       });
+    }, 200);
+  });
 
-      // Un toque extra: al hacer clic en cualquier parte del mensaje oculto, se vuelve a cerrar suavemente.
-      // (Comportamiento opcional, pero añade interactividad)
-      hidden.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (hidden.classList.contains('show')) {
-          hidden.classList.remove('show');
-          btn.textContent = 'Abre aquí';
-        }
-      });
+  // --- Precarga opcional de stickers para evitar parpadeos ---
+  stickersData.forEach(d => { const i = new Image(); i.src = d.src; });
 
-      // Evitar que el clic en el mensaje se propague al body si en algún momento se añade algo más
-      // (no es necesario, pero es limpio)
-    })();
-  </script>
+})();
+</script>
 </body>
 </html>
