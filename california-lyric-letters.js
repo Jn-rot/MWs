@@ -45,6 +45,9 @@ function nextCue(time) {
   return lyricCues.find((cue) => time < cue.start);
 }
 
+let renderedKey = '';
+let letterElements = [];
+
 function renderAt(time) {
   const playingCue = activeCue(time);
   const cue = playingCue || nextCue(time) || lyricCues[lyricCues.length - 1];
@@ -60,15 +63,23 @@ function renderAt(time) {
     revealed = letters.length;
   }
 
-  lyricOutput.replaceChildren();
+  const key = cue ? `${cue.start}|${cue.end}|${cue.text}` : '';
 
-  letters.forEach((character, index) => {
-    const letter = document.createElement('span');
-    letter.className = 'lyric-letter';
-    letter.textContent = character;
-    if (index < revealed || character === ' ') letter.classList.add('is-on');
-    if (playingCue && index === revealed - 1) letter.classList.add('is-current');
-    lyricOutput.appendChild(letter);
+  if (renderedKey !== key) {
+    renderedKey = key;
+    lyricOutput.replaceChildren();
+    letterElements = letters.map((character) => {
+      const letter = document.createElement('span');
+      letter.className = 'lyric-letter';
+      letter.textContent = character;
+      lyricOutput.appendChild(letter);
+      return letter;
+    });
+  }
+
+  letterElements.forEach((letter, index) => {
+    letter.classList.toggle('is-on', index < revealed || letters[index] === ' ');
+    letter.classList.toggle('is-current', Boolean(playingCue) && index === revealed - 1);
   });
 }
 
