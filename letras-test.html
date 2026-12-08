@@ -78,6 +78,7 @@
     <main>
       <p id="letters" class="letters" role="img" aria-label="Prueba de letras iluminadas"></p>
       <button id="test" type="button">Probar letras</button>
+      <button id="auto" type="button">Probar automático</button>
       <p id="status" class="status"></p>
     </main>
     <script>
@@ -85,6 +86,7 @@
       const characters = Array.from(text);
       const letters = document.querySelector('#letters');
       const button = document.querySelector('#test');
+      const autoButton = document.querySelector('#auto');
       const status = document.querySelector('#status');
       const elements = characters.map((character) => {
         const element = document.createElement('span');
@@ -96,8 +98,11 @@
 
       let revealed = 0;
       let clicks = 0;
+      let renders = 0;
+      let autoTimer = null;
 
       function render() {
+        renders += 1;
         elements.forEach((element, index) => {
           const isOn = index < revealed || characters[index] === ' ';
           const isCurrent = index === revealed - 1;
@@ -111,12 +116,27 @@
           element.style.opacity = isOn ? '1' : '0.18';
         });
 
-        status.textContent = 'revealed=' + revealed + ' clicks=' + clicks + ' is-on=' + elements.filter((element) => element.classList.contains('is-on')).length;
+        status.textContent = 'revealed=' + revealed + ' clicks=' + clicks + ' renders=' + renders + ' auto=' + Boolean(autoTimer) + ' is-on=' + elements.filter((element) => element.classList.contains('is-on')).length;
       }
 
       button.addEventListener('click', () => {
         clicks += 1;
         revealed = revealed >= characters.length ? 0 : revealed + 2;
+        render();
+      });
+
+      autoButton.addEventListener('click', () => {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          render();
+          return;
+        }
+
+        autoTimer = setInterval(() => {
+          revealed = (revealed + 1) % (characters.length + 1);
+          render();
+        }, 50);
         render();
       });
 
