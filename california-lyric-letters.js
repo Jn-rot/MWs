@@ -49,6 +49,9 @@ let renderedKey = '';
 let letterElements = [];
 
 function renderAt(time) {
+  time = Number(time);
+  if (!Number.isFinite(time)) time = 0;
+
   const playingCue = activeCue(time);
   const cue = playingCue || nextCue(time) || lyricCues[lyricCues.length - 1];
   const text = cue ? cue.text : '';
@@ -78,9 +81,18 @@ function renderAt(time) {
   }
 
   letterElements.forEach((letter, index) => {
-    letter.classList.toggle('is-on', index < revealed || letters[index] === ' ');
+    const isOn = index < revealed || letters[index] === ' ';
+    letter.classList.toggle('is-on', isOn);
     letter.classList.toggle('is-current', Boolean(playingCue) && index === revealed - 1);
+    letter.style.opacity = isOn ? '1' : '0.18';
   });
+
+  lyricOutput.dataset.time = time.toFixed(3);
+  lyricOutput.dataset.cue = cue ? cue.text : '';
+  lyricOutput.dataset.playing = String(Boolean(playingCue));
+  lyricOutput.dataset.revealed = String(revealed);
+  lyricOutput.dataset.onCount = String(letterElements.filter((letter) => letter.classList.contains('is-on')).length);
+  lyricOutput.dataset.renderedKey = renderedKey;
 }
 
 function renderLyrics() {
@@ -92,4 +104,20 @@ function renderLyrics() {
 renderAt(0);
 window.renderCaliforniaLyrics = renderLyrics;
 window.renderCaliforniaAt = renderAt;
+
+window.mwsDebug = () => {
+  const audio = document.querySelector('#hiddenVideo');
+  return {
+    audioPaused: audio ? audio.paused : null,
+    audioCurrentTime: audio ? audio.currentTime : null,
+    audioDuration: audio ? audio.duration : null,
+    audioReadyState: audio ? audio.readyState : null,
+    audioError: audio && audio.error ? { code: audio.error.code, message: audio.error.message } : null,
+    renderedKey,
+    renderedLetters: letterElements.length,
+    renderedOnCount: letterElements.filter((letter) => letter.classList.contains('is-on')).length,
+    outputDataset: { ...lyricOutput.dataset },
+  };
+};
+
 window.setInterval(renderLyrics, 50);
