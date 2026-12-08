@@ -83,6 +83,20 @@
       @media (max-width: 800px) {
         main {
           grid-template-columns: 1fr;
+          gap: clamp(1rem, 5vw, 2rem);
+        }
+
+        #letters {
+          font-size: min(12px, calc((100vw - 2rem) / 32));
+        }
+
+        .knight-letters {
+          font-size: min(9px, calc((100vw - 2rem) / 60));
+        }
+
+        .lyric-letters {
+          font-size: clamp(1.05rem, 4vw, 1.4rem);
+          line-height: 1.6;
         }
       }
 
