@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prueba de letras</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #000000;
+        color: #ffffff;
+        font-family: system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1.25rem;
+      }
+
+      main {
+        width: min(100%, 760px);
+        text-align: center;
+      }
+
+      .letters {
+        margin: 0 0 1.5rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: clamp(1.1rem, 5vw, 2.4rem);
+        font-weight: 800;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+
+      .letter {
+        opacity: 0.18;
+        transition: opacity 120ms ease, color 120ms ease;
+      }
+
+      .letter.is-on {
+        opacity: 1;
+      }
+
+      .letter.is-current {
+        color: #ffffff;
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.8);
+      }
+
+      button {
+        min-height: 3.25rem;
+        border: 1px solid #ffffff;
+        border-radius: 999px;
+        padding: 0.75rem 1.4rem;
+        background: #ffffff;
+        color: #000000;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .status {
+        min-height: 2rem;
+        margin-top: 1rem;
+        color: #bdbdbd;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="letters" class="letters" role="img" aria-label="Prueba de letras iluminadas"></p>
+      <button id="test" type="button">Probar letras</button>
+      <p id="status" class="status"></p>
+    </main>
+    <script>
+      const text = 'California, en tu piel';
+      const characters = Array.from(text);
+      const letters = document.querySelector('#letters');
+      const button = document.querySelector('#test');
+      const status = document.querySelector('#status');
+      const elements = characters.map((character) => {
+        const element = document.createElement('span');
+        element.className = 'letter';
+        element.textContent = character;
+        letters.appendChild(element);
+        return element;
+      });
+
+      let revealed = 0;
+      let clicks = 0;
+
+      function render() {
+        elements.forEach((element, index) => {
+          const isOn = index < revealed || characters[index] === ' ';
+          const isCurrent = index === revealed - 1;
+
+          if (isOn) element.classList.add('is-on');
+          else element.classList.remove('is-on');
+
+          if (isCurrent) element.classList.add('is-current');
+          else element.classList.remove('is-current');
+
+          element.style.opacity = isOn ? '1' : '0.18';
+        });
+
+        status.textContent = 'revealed=' + revealed + ' clicks=' + clicks + ' is-on=' + elements.filter((element) => element.classList.contains('is-on')).length;
+      }
+
+      button.addEventListener('click', () => {
+        clicks += 1;
+        revealed = revealed >= characters.length ? 0 : revealed + 2;
+        render();
+      });
+
+      window.addEventListener('error', (event) => {
+        status.textContent = 'ERROR: ' + event.message;
+      });
+
+      render();
+    </script>
+  </body>
+</html>
