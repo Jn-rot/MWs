@@ -47,6 +47,13 @@ function nextCue(time) {
 
 let renderedKey = '';
 let letterElements = [];
+let debugOutput = null;
+let renderError = '';
+
+function renderDebug() {
+  if (!debugOutput || typeof window.mwsDebug !== 'function') return;
+  debugOutput.textContent = JSON.stringify(window.mwsDebug(), null, 2);
+}
 
 function renderAt(time) {
   time = Number(time);
@@ -100,15 +107,23 @@ function renderAt(time) {
   lyricOutput.dataset.revealed = String(revealed);
   lyricOutput.dataset.onCount = String(letterElements.filter((letter) => letter.classList.contains('is-on')).length);
   lyricOutput.dataset.renderedKey = renderedKey;
+  renderDebug();
 }
 
 function renderLyrics() {
-  const player = window.hiddenVideoPlayer;
-  const time = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
-  renderAt(time);
+  try {
+    const player = window.hiddenVideoPlayer;
+    const time = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+    renderError = '';
+    renderAt(time);
+  } catch (error) {
+    renderError = error && error.stack ? error.stack : String(error);
+    console.error(error);
+    if (debugOutput) debugOutput.textContent = renderError;
+  }
 }
 
-renderAt(0);
+renderLyrics();
 window.renderCaliforniaLyrics = renderLyrics;
 window.renderCaliforniaAt = renderAt;
 
@@ -124,7 +139,16 @@ window.mwsDebug = () => {
     renderedLetters: letterElements.length,
     renderedOnCount: letterElements.filter((letter) => letter.classList.contains('is-on')).length,
     outputDataset: { ...lyricOutput.dataset },
+    renderError,
   };
 };
+
+if (window.location.search.includes('debug')) {
+  debugOutput = document.createElement('pre');
+  debugOutput.id = 'mwsDebugOutput';
+  debugOutput.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#000;color:#0f0;font:10px/1.3 monospace;z-index:9999;padding:8px;margin:0;';
+  document.body.appendChild(debugOutput);
+  renderLyrics();
+}
 
 window.setInterval(renderLyrics, 50);

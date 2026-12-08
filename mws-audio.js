@@ -2,13 +2,14 @@ const audio = document.querySelector('#hiddenVideo');
 const startAt = 0.27;
 
 function renderLyrics() {
-  window.renderCaliforniaLyrics?.();
+  if (typeof window.renderCaliforniaLyrics === 'function') window.renderCaliforniaLyrics();
 }
 
 function startAudio() {
   audio.muted = false;
   audio.volume = 1;
-  audio.play().catch(() => {});
+  const playback = audio.play();
+  if (playback && typeof playback.catch === 'function') playback.catch(() => {});
 }
 
 if (audio.readyState >= 1) {
