@@ -167,18 +167,19 @@ if (window.location.search.includes('debug')) {
   audioTestButton.textContent = 'Probar audio 0:06.51';
 
   renderTestButton.addEventListener('click', () => {
-    const audio = document.querySelector('#hiddenVideo');
     renderTestActive = true;
-    if (audio) audio.pause();
     renderAt(7.5);
-    renderTestOutput.style.display = 'block';
-    debugOutput.style.display = 'none';
-    renderTestOutput.textContent = JSON.stringify({
+    const testResult = {
       renderedKey,
       renderedOnCount: letterElements.filter((letter) => letter.classList.contains('is-on')).length,
       outputDataset: { ...lyricOutput.dataset },
       renderError,
-    }, null, 2);
+    };
+    renderTestOutput.style.display = 'block';
+    debugOutput.style.display = 'none';
+    renderTestOutput.textContent = JSON.stringify(testResult, null, 2);
+    renderTestActive = false;
+    renderLyrics();
   });
 
   audioTestButton.addEventListener('click', () => {
