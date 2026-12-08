@@ -67,23 +67,30 @@ function renderAt(time) {
   }
 
   const key = cue ? `${cue.start}|${cue.end}|${cue.text}` : '';
+  const needsRebuild =
+    renderedKey !== key ||
+    letterElements.length !== letters.length ||
+    letterElements.some((letter) => letter.parentNode !== lyricOutput);
 
-  if (renderedKey !== key) {
-    renderedKey = key;
-    lyricOutput.replaceChildren();
-    letterElements = letters.map((character) => {
+  if (needsRebuild) {
+    const newLetterElements = letters.map((character) => {
       const letter = document.createElement('span');
       letter.className = 'lyric-letter';
       letter.textContent = character;
-      lyricOutput.appendChild(letter);
       return letter;
     });
+
+    lyricOutput.textContent = '';
+    newLetterElements.forEach((letter) => lyricOutput.appendChild(letter));
+    letterElements = newLetterElements;
+    renderedKey = key;
   }
 
   letterElements.forEach((letter, index) => {
     const isOn = index < revealed || letters[index] === ' ';
-    letter.classList.toggle('is-on', isOn);
-    letter.classList.toggle('is-current', Boolean(playingCue) && index === revealed - 1);
+    const isCurrent = Boolean(playingCue) && index === revealed - 1;
+    if (isOn) letter.classList.add('is-on'); else letter.classList.remove('is-on');
+    if (isCurrent) letter.classList.add('is-current'); else letter.classList.remove('is-current');
     letter.style.opacity = isOn ? '1' : '0.18';
   });
 
