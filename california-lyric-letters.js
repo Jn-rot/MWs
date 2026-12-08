@@ -79,4 +79,6 @@ function renderLyrics() {
 }
 
 renderAt(0);
+window.renderCaliforniaLyrics = renderLyrics;
+window.renderCaliforniaAt = renderAt;
 window.setInterval(renderLyrics, 50);
