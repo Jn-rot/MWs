@@ -47,14 +47,7 @@ function nextCue(time) {
 
 let renderedKey = '';
 let letterElements = [];
-let debugOutput = null;
 let renderError = '';
-let renderTestActive = false;
-
-function renderDebug() {
-  if (!debugOutput || typeof window.mwsDebug !== 'function') return;
-  debugOutput.textContent = JSON.stringify(window.mwsDebug(), null, 2);
-}
 
 function renderAt(time) {
   time = Number(time);
@@ -108,12 +101,9 @@ function renderAt(time) {
   lyricOutput.dataset.revealed = String(revealed);
   lyricOutput.dataset.onCount = String(letterElements.filter((letter) => letter.classList.contains('is-on')).length);
   lyricOutput.dataset.renderedKey = renderedKey;
-  renderDebug();
 }
 
 function renderLyrics() {
-  if (renderTestActive) return;
-
   try {
     const player = window.hiddenVideoPlayer;
     const time = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
@@ -122,7 +112,6 @@ function renderLyrics() {
   } catch (error) {
     renderError = error && error.stack ? error.stack : String(error);
     console.error(error);
-    if (debugOutput) debugOutput.textContent = renderError;
   }
 }
 
@@ -145,72 +134,5 @@ window.mwsDebug = () => {
     renderError,
   };
 };
-
-if (window.location.search.includes('debug')) {
-  debugOutput = document.createElement('pre');
-  debugOutput.id = 'mwsDebugOutput';
-  debugOutput.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#000;color:#0f0;font:10px/1.3 monospace;z-index:9999;padding:8px;margin:0;';
-  document.body.appendChild(debugOutput);
-
-  const renderTestOutput = document.createElement('pre');
-  renderTestOutput.id = 'mwsDebugTestOutput';
-  renderTestOutput.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#111;color:#fff;font:10px/1.3 monospace;z-index:10000;padding:8px;margin:0;display:none;';
-  document.body.appendChild(renderTestOutput);
-
-  const debugControls = document.createElement('div');
-  debugControls.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:10001;display:flex;gap:8px;padding:8px;background:#111;';
-  const renderTestButton = document.createElement('button');
-  renderTestButton.type = 'button';
-  renderTestButton.textContent = 'Probar letras';
-  const audioTestButton = document.createElement('button');
-  audioTestButton.type = 'button';
-  audioTestButton.textContent = 'Probar audio 0:06.51';
-
-  renderTestButton.addEventListener('click', () => {
-    renderTestActive = true;
-    renderAt(7.5);
-    const testResult = {
-      renderedKey,
-      renderedOnCount: letterElements.filter((letter) => letter.classList.contains('is-on')).length,
-      outputDataset: { ...lyricOutput.dataset },
-      renderError,
-    };
-    renderTestOutput.style.display = 'block';
-    debugOutput.style.display = 'none';
-    renderTestOutput.textContent = JSON.stringify(testResult, null, 2);
-    renderTestActive = false;
-    renderLyrics();
-  });
-
-  audioTestButton.addEventListener('click', () => {
-    const audio = document.querySelector('#hiddenVideo');
-    renderTestActive = false;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 6.51;
-    }
-    renderAt(6.51);
-    if (audio) {
-      audio.muted = false;
-      audio.volume = 1;
-      const playback = audio.play();
-      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-    }
-    renderTestOutput.style.display = 'block';
-    debugOutput.style.display = 'none';
-    renderTestOutput.textContent = JSON.stringify({
-      audioCurrentTime: audio ? audio.currentTime : null,
-      audioPaused: audio ? audio.paused : null,
-      renderedKey,
-      outputDataset: { ...lyricOutput.dataset },
-      renderError,
-    }, null, 2);
-  });
-
-  debugControls.appendChild(renderTestButton);
-  debugControls.appendChild(audioTestButton);
-  document.body.appendChild(debugControls);
-  renderLyrics();
-}
 
 window.setInterval(renderLyrics, 50);
