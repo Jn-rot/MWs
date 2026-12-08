@@ -49,6 +49,7 @@ let renderedKey = '';
 let letterElements = [];
 let debugOutput = null;
 let renderError = '';
+let renderTestActive = false;
 
 function renderDebug() {
   if (!debugOutput || typeof window.mwsDebug !== 'function') return;
@@ -111,6 +112,8 @@ function renderAt(time) {
 }
 
 function renderLyrics() {
+  if (renderTestActive) return;
+
   try {
     const player = window.hiddenVideoPlayer;
     const time = player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
@@ -165,6 +168,7 @@ if (window.location.search.includes('debug')) {
 
   renderTestButton.addEventListener('click', () => {
     const audio = document.querySelector('#hiddenVideo');
+    renderTestActive = true;
     if (audio) audio.pause();
     renderAt(7.5);
     renderTestOutput.style.display = 'block';
@@ -179,6 +183,7 @@ if (window.location.search.includes('debug')) {
 
   audioTestButton.addEventListener('click', () => {
     const audio = document.querySelector('#hiddenVideo');
+    renderTestActive = false;
     if (audio) {
       audio.pause();
       audio.currentTime = 6.51;
