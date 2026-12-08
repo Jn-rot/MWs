@@ -148,6 +148,62 @@ if (window.location.search.includes('debug')) {
   debugOutput.id = 'mwsDebugOutput';
   debugOutput.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#000;color:#0f0;font:10px/1.3 monospace;z-index:9999;padding:8px;margin:0;';
   document.body.appendChild(debugOutput);
+
+  const renderTestOutput = document.createElement('pre');
+  renderTestOutput.id = 'mwsDebugTestOutput';
+  renderTestOutput.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#111;color:#fff;font:10px/1.3 monospace;z-index:10000;padding:8px;margin:0;display:none;';
+  document.body.appendChild(renderTestOutput);
+
+  const debugControls = document.createElement('div');
+  debugControls.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:10001;display:flex;gap:8px;padding:8px;background:#111;';
+  const renderTestButton = document.createElement('button');
+  renderTestButton.type = 'button';
+  renderTestButton.textContent = 'Probar letras';
+  const audioTestButton = document.createElement('button');
+  audioTestButton.type = 'button';
+  audioTestButton.textContent = 'Probar audio 0:06.51';
+
+  renderTestButton.addEventListener('click', () => {
+    const audio = document.querySelector('#hiddenVideo');
+    if (audio) audio.pause();
+    renderAt(7.5);
+    renderTestOutput.style.display = 'block';
+    debugOutput.style.display = 'none';
+    renderTestOutput.textContent = JSON.stringify({
+      renderedKey,
+      renderedOnCount: letterElements.filter((letter) => letter.classList.contains('is-on')).length,
+      outputDataset: { ...lyricOutput.dataset },
+      renderError,
+    }, null, 2);
+  });
+
+  audioTestButton.addEventListener('click', () => {
+    const audio = document.querySelector('#hiddenVideo');
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 6.51;
+    }
+    renderAt(6.51);
+    if (audio) {
+      audio.muted = false;
+      audio.volume = 1;
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    }
+    renderTestOutput.style.display = 'block';
+    debugOutput.style.display = 'none';
+    renderTestOutput.textContent = JSON.stringify({
+      audioCurrentTime: audio ? audio.currentTime : null,
+      audioPaused: audio ? audio.paused : null,
+      renderedKey,
+      outputDataset: { ...lyricOutput.dataset },
+      renderError,
+    }, null, 2);
+  });
+
+  debugControls.appendChild(renderTestButton);
+  debugControls.appendChild(audioTestButton);
+  document.body.appendChild(debugControls);
   renderLyrics();
 }
 
