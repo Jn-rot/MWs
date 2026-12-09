@@ -6,10 +6,14 @@ function renderLyrics() {
 }
 
 function startAudio() {
+  if (!audio.paused) return;
+
   audio.muted = false;
   audio.volume = 1;
   const playback = audio.play();
-  if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+  if (playback && typeof playback.catch === 'function') {
+    playback.catch((error) => console.error('No se pudo iniciar el audio:', error));
+  }
 }
 
 if (audio.readyState >= 1) {
@@ -32,5 +36,3 @@ document.addEventListener('keydown', startAudio);
 window.hiddenVideoPlayer = {
   getCurrentTime: () => audio.currentTime,
 };
-
-startAudio();
