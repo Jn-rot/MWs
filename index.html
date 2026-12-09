@@ -66,34 +66,6 @@
         white-space: normal;
       }
 
-      .lyrics-panel {
-        min-width: 0;
-        width: 100%;
-      }
-
-      .audio-toggle {
-        margin: 0 0 0.5rem;
-        padding: 0.65rem 1rem;
-        border: 1px solid #ffffff;
-        border-radius: 0.35rem;
-        background: #ffffff;
-        color: #000000;
-        font: inherit;
-        font-weight: 700;
-      }
-
-      .audio-toggle:focus-visible {
-        outline: 3px solid #8ccfff;
-        outline-offset: 3px;
-      }
-
-      .audio-status {
-        min-height: 1.5em;
-        margin: 0 0 0.5rem;
-        font-size: 0.875rem;
-        opacity: 0.8;
-      }
-
       .lyric-letter {
         opacity: 0.18;
         transition: opacity 80ms ease;
@@ -142,11 +114,7 @@
   </head>
   <body>
     <main>
-      <section class="lyrics-panel" aria-label="Letras sincronizadas de California">
-        <button id="audioToggle" class="audio-toggle" type="button">Reproducir música</button>
-        <p id="audioStatus" class="audio-status" role="status" aria-live="polite">La letra comienza con la voz, alrededor de 00:06.</p>
-        <pre id="lyricLetters" class="lyric-letters"></pre>
-      </section>
+      <pre id="lyricLetters" class="lyric-letters" aria-label="Letras sincronizadas de California"></pre>
       <div class="art-stack">
         <pre id="letters" role="img" aria-label="Reconstrucción animada con letras de color"></pre>
         <pre id="knightLetters" class="knight-letters" role="img" aria-label="Caballero arrodillado con espada reconstruido con letras de color"></pre>
@@ -155,7 +123,7 @@
     <audio id="hiddenVideo" hidden preload="auto" src="california-los-vaguens.mp3"></audio>
     <script src="mws.js"></script>
     <script src="caballero-arrodillado-letras-integrado.js"></script>
-    <script src="mws-audio.js?v=mws-mobile-play-2"></script>
+    <script src="mws-audio.js?v=mws-auto"></script>
     <script src="california-lyric-letters.js?v=mws-auto"></script>
   </body>
 </html>
